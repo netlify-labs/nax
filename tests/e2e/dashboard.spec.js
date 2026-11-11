@@ -431,7 +431,7 @@ test('dashboard renders Review graph on desktop', async ({ page }, testInfo) => 
   await page.getByRole('button', { name: 'Add', exact: true }).click()
 
   const crossReview = page.locator('.workflow-node').filter({ hasText: 'Cross Review' })
-  const inheritedModels = ['Fable 5', 'Opus 5', 'Opus 4.8', 'Sonnet 5']
+  const inheritedModels = ['Opus 5.5', 'Opus 5', 'Opus 4.8', 'Fable 5.2']
   await expect(review.locator('.agent-chip-config')).toHaveText(inheritedModels)
   await expect(crossReview.locator('.agent-chip-config')).toHaveText(inheritedModels)
   await expect(crossReview.locator('.node-footer')).toHaveCSS('min-height', '30px')
@@ -692,7 +692,7 @@ test('dashboard preserves one reasoning effort across multiple manually selected
   await expect(page.getByText('Adds 3 agents.')).toBeVisible()
   await page.getByRole('button', { name: 'Add', exact: true }).click()
 
-  await expect(summarizeNode.locator('.agent-chip-config')).toHaveText(['Auto', 'Fable 5', 'Opus 5', 'Opus 4.8'])
+  await expect(summarizeNode.locator('.agent-chip-config')).toHaveText(['Auto', 'Opus 5', 'Opus 4.8', 'Fable 5'])
   await expect(summarizeNode.locator('.agent-chip-effort')).toHaveText(['Low', 'Low', 'Low'])
 
   for (const model of ['claude-fable-5', 'claude-opus-5', 'claude-opus-4-8']) {
@@ -700,6 +700,8 @@ test('dashboard preserves one reasoning effort across multiple manually selected
     await configureButton.click()
     const configPopover = page.locator('.agent-config-popover:not(.agent-add-popover)')
     await expect(configPopover.getByRole('combobox', { name: 'Reasoning effort', exact: true })).toHaveValue('Low')
+    // Escape only closes the popover once its focus trap (deferred via setTimeout) has focused inside it.
+    await expect.poll(() => configPopover.evaluate((el) => el.contains(document.activeElement))).toBe(true)
     await page.keyboard.press('Escape')
     await expect(configPopover).toBeHidden()
   }
@@ -748,7 +750,7 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     }
     await providerOptions.getByRole('option', { name: 'Claude' }).click()
     await expect(page.getByRole('heading', { name: 'Configure one agent' })).toBeVisible()
-    await expect(page.getByRole('combobox', { name: 'Model', exact: true })).toHaveValue('Fable 5')
+    await expect(page.getByRole('combobox', { name: 'Model', exact: true })).toHaveValue('Opus 5.5')
     await expect(page.getByRole('combobox', { name: 'Reasoning effort', exact: true })).toHaveValue('High')
     await page.getByRole('button', { name: 'Back' }).click()
     await page.getByRole('button', { name: /^Several agents/ }).click()
@@ -756,19 +758,20 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     await expect(page.getByText('Adds 4 agents.')).toBeVisible()
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(proposeNode.locator('.agent-chip-config')).toHaveText([
-      'Fable 5',
+      'Opus 5.5',
       'Opus 5',
       'Opus 4.8',
-      'Sonnet 5',
+      'Fable 5.2',
     ])
     await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-haiku-4-5/ })).toHaveCount(0)
     const disabledAddAgent = proposeNode.getByRole('button', { name: 'Add agent' })
     await expect(disabledAddAgent).toBeDisabled()
     await expect(disabledAddAgent).toHaveAttribute('title', 'This step already has the maximum of 4 agent instances.')
     await expect(proposeNode.locator('.add-agent-slot')).toHaveCSS('align-self', 'center')
-    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-5/ })).toBeVisible()
-    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-4-8/ })).toBeVisible()
-    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-fable-5/ })).toBeVisible()
+    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-5-5 / })).toBeVisible()
+    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-5 / })).toBeVisible()
+    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-4-8 / })).toBeVisible()
+    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-fable-5-2 / })).toBeVisible()
 
     // Per-instance removal only removes the selected tuple.
     await proposeNode.getByRole('button', { name: /Configure Claude claude-opus-4-8/ }).click()
@@ -776,9 +779,9 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-4-8/ })).toHaveCount(0)
 
     // Clear the remaining bake-off before building an independent effort sweep.
-    for (const model of ['claude-fable-5', 'claude-opus-5', 'claude-sonnet-5']) {
-      await proposeNode.getByRole('button', { name: new RegExp(`Configure Claude ${model}`) }).click()
-      await page.getByRole('button', { name: new RegExp(`Remove Claude ${model}`) }).click()
+    for (const model of ['claude-opus-5-5', 'claude-opus-5', 'claude-fable-5-2']) {
+      await proposeNode.getByRole('button', { name: new RegExp(`Configure Claude ${model} `) }).click()
+      await page.getByRole('button', { name: new RegExp(`Remove Claude ${model} `) }).click()
     }
     await expect(proposeNode.locator('.agent-chip')).toHaveCount(0)
 
@@ -807,7 +810,7 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     const ids = instances.map((instance) => instance.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).toEqual(expect.arrayContaining([
-      'claude:claude-fable-5:high',
+      'claude:claude-opus-5-5:high',
       'codex:gpt-6.1-sol:low',
       'codex:gpt-6.1-sol:medium',
       'codex:gpt-6.1-sol:high',

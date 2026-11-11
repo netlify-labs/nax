@@ -19,10 +19,15 @@ const {
 /** @type {Record<string, string[]>} */
 const EXPECTED_MODELS = {
   claude: [
+    'claude-opus-5-5',
     'claude-opus-5',
     'claude-opus-4-8',
+    'claude-fable-5-2',
+    'claude-fable-5-1',
     'claude-fable-5',
+    'claude-sonnet-5-5',
     'claude-sonnet-5',
+    'claude-haiku-5-5',
     'claude-haiku-4-5',
   ],
   codex: [
@@ -49,10 +54,15 @@ const EXPECTED_MODELS = {
 }
 
 const EXPECTED_LABELS = {
+  'claude-opus-5-5': 'Opus 5.5',
   'claude-opus-5': 'Opus 5',
   'claude-opus-4-8': 'Opus 4.8',
+  'claude-fable-5-2': 'Fable 5.2',
+  'claude-fable-5-1': 'Fable 5.1',
   'claude-fable-5': 'Fable 5',
+  'claude-sonnet-5-5': 'Sonnet 5.5',
   'claude-sonnet-5': 'Sonnet 5',
+  'claude-haiku-5-5': 'Haiku 5.5',
   'claude-haiku-4-5': 'Haiku 4.5',
   'gpt-6.1-sol': 'GPT 6.1 Sol',
   'gpt-5.6-sol': 'GPT 5.6 Sol',
@@ -269,7 +279,7 @@ test('mapping normalizers reject duplicates and old provider-list model forms', 
 test('catalog helpers preserve unknown values and display Max', () => {
   assert.deepEqual(getAgentModelOptions('claude').slice(0, 2), [
     { id: 'auto', label: 'Auto' },
-    { id: 'claude-opus-5', label: 'Opus 5' },
+    { id: 'claude-opus-5-5', label: 'Opus 5.5' },
   ])
   assert.deepEqual(getAgentModelOptions('claude', { includeModel: 'future-model' }).at(-1), {
     id: 'future-model',
@@ -295,7 +305,7 @@ test('catalog helpers preserve unknown values and display Max', () => {
 })
 
 test('getBestModelForProvider returns the flagship model per provider', () => {
-  assert.equal(getBestModelForProvider('claude'), 'claude-fable-5')
+  assert.equal(getBestModelForProvider('claude'), 'claude-opus-5-5')
   assert.equal(getBestModelForProvider('gemini'), 'gemini-3.1-pro-preview')
   assert.equal(getBestModelForProvider('codex'), 'gpt-6.1-sol')
   assert.equal(getBestModelForProvider('opencode'), 'moonshotai/kimi-k3')
@@ -310,12 +320,12 @@ test('getHighestEffortForModel returns the top catalog effort or auto', () => {
   assert.equal(getHighestEffortForModel('claude', 'auto'), 'auto')
 })
 
-test('catalog exposes a configurable defaultModel per provider (Claude = Fable 5)', () => {
+test('catalog exposes a configurable defaultModel per provider (Claude = Opus 5.5)', () => {
   const byId = Object.fromEntries(
     AGENT_CONFIGURATION_CATALOG.providers.map((p) => [p.id, p.defaultModel]),
   )
   assert.deepEqual(byId, {
-    claude: 'claude-fable-5',
+    claude: 'claude-opus-5-5',
     gemini: 'gemini-3.1-pro-preview',
     codex: 'gpt-6.1-sol',
     opencode: 'moonshotai/kimi-k3',

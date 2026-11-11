@@ -104,7 +104,7 @@ test('bare provider is Auto on the wire and github-eligible', () => {
 
 test('latest resolves to the provider default with provenance', () => {
   const r = resolveLineup([{ agent: 'claude', model: 'latest' }])
-  assert.equal(r.instances[0].id, 'claude:claude-fable-5:auto')
+  assert.equal(r.instances[0].id, 'claude:claude-opus-5-5:auto')
   assert.equal(r.instances[0].resolvedFrom, 'latest')
   assert.equal(r.forcedNetlifyApi, true) // latest is pinned intent
 })
@@ -193,7 +193,7 @@ test('latest is resolved to a concrete model at materialize (replay-safe for ret
   const r = resolveLineup([{ agent: 'claude', model: 'latest', effort: 'high' }])
   const inst = r.instances[0]
   assert.notEqual(inst.model, 'latest')
-  assert.equal(inst.model, 'claude-fable-5')
+  assert.equal(inst.model, 'claude-opus-5-5')
   assert.equal(inst.effort, 'high')
   assert.equal(inst.resolvedFrom, 'latest')
   // Deterministic within a catalog: a fresh run (re-resolve) yields the same concrete today.

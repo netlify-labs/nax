@@ -11,7 +11,7 @@ Resolution rules encoded here (spec v4):
   dimension; effort as the catalog id (`max`), NOT the wire value (`xhigh`).
 - **Bare provider = Auto on the wire** (no model/effort). Councils keep today's behavior.
 - `latest`/`default` model → the provider's configured `defaultModel`
-  (claude→claude-fable-5, gemini→gemini-3.1-pro-preview, codex→gpt-5.6-sol,
+  (claude→claude-opus-5-5, gemini→gemini-3.1-pro-preview, codex→gpt-6.1-sol,
   opencode→moonshotai/kimi-k3), with `resolvedFrom: "latest"`.
 - Fan-out: `models: [...]` × `efforts: [...]` = cartesian; deduped by tuple id.
 - **Effort clamps to the nearest supported** effort by rank (low<medium<high<max), rounding

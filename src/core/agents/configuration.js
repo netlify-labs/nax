@@ -94,12 +94,17 @@ const AGENT_CONFIGURATION_CATALOG = {
     {
       id: 'claude',
       label: 'Claude',
-      defaultModel: 'claude-fable-5',
+      defaultModel: 'claude-opus-5-5',
       models: [
+        { id: 'claude-opus-5-5', label: 'Opus 5.5', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'claude-opus-5', label: 'Opus 5', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'claude-opus-4-8', label: 'Opus 4.8', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'claude-fable-5-2', label: 'Fable 5.2', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'claude-fable-5-1', label: 'Fable 5.1', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'claude-fable-5', label: 'Fable 5', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'claude-sonnet-5-5', label: 'Sonnet 5.5', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'claude-sonnet-5', label: 'Sonnet 5', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'claude-haiku-5-5', label: 'Haiku 5.5', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'claude-haiku-4-5', label: 'Haiku 4.5', efforts: LOW_MEDIUM_HIGH_EFFORTS },
       ],
     },

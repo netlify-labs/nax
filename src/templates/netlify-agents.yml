@@ -21,7 +21,7 @@ on:
           - claude
           - gemini
         default: 'codex'
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
   pull_request_review_comment:
     types: [created]
@@ -66,7 +66,9 @@ jobs:
 
   netlify-agent:
     needs: authorize
-    if: needs.authorize.outputs.allowed == 'true'
+    if: >-
+      needs.authorize.outputs.allowed == 'true' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:

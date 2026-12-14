@@ -22,12 +22,12 @@ test('CLI instance syntax parses bare, pinned, latest, effort sweeps, and repeat
   assert.deepEqual(parseAgentInstanceList([
     'claude:claude-opus-5:low,claude:claude-opus-5:high',
     'codex:latest',
-    'gemini',
+    'antigravity',
   ]), [
     { agent: 'claude', model: 'claude-opus-5', effort: 'low' },
     { agent: 'claude', model: 'claude-opus-5', effort: 'high' },
     { agent: 'codex', model: 'latest' },
-    { agent: 'gemini' },
+    { agent: 'antigravity' },
   ])
   assert.equal(formatAgentInstanceSpec(parseAgentInstanceSpec('claude:claude-opus-5:high')), 'claude:claude-opus-5:high')
 })
@@ -110,7 +110,7 @@ test('latest resolves to the provider default with provenance', () => {
 })
 
 test('max clamps nowhere on GLM but translates to xhigh at the wire', () => {
-  const r = resolveLineup([{ agent: 'opencode', model: 'z-ai/glm-5.2', effort: 'max' }])
+  const r = resolveLineup([{ agent: 'opencode', model: 'deepseek/deepseek-v4-pro', effort: 'max' }])
   assert.equal(r.instances[0].effort, 'max') // id keeps catalog id
   assert.equal(r.instances[0].wireEffort, 'xhigh') // wire translation surfaced
 })
@@ -130,7 +130,7 @@ test('explicit github transport with >1 same-provider instance fails', () => {
 })
 
 test('bare providers on github stay eligible (no pin)', () => {
-  const r = resolveLineup(['claude', 'gemini'], { requestedTransport: 'github' })
+  const r = resolveLineup(['claude', 'antigravity'], { requestedTransport: 'github' })
   assert.equal(r.forcedNetlifyApi, false)
   assert.equal(r.transport, 'github')
 })
@@ -161,13 +161,13 @@ test('agentInstanceId encodes auto placeholders', () => {
 })
 
 test('legacy models/efforts map bridges to the single bare instance of a provider', () => {
-  const r = resolveLineup(['claude', 'gemini'], {
+  const r = resolveLineup(['claude', 'antigravity'], {
     models: { claude: 'claude-opus-4-8' },
     efforts: { claude: 'high' },
   })
   assert.equal(r.instances[0].id, 'claude:claude-opus-4-8:high')
   assert.equal(r.instances[0].resolvedFrom, 'pinned')
-  assert.equal(r.instances[1].id, 'gemini:auto:auto') // untouched (no map entry)
+  assert.equal(r.instances[1].id, 'antigravity:auto:auto') // untouched (no map entry)
   assert.equal(r.forcedNetlifyApi, true) // bridged model is a pin
 })
 

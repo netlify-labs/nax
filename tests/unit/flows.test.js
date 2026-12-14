@@ -17,7 +17,7 @@ function flowError(error) {
 }
 
 /** @param {string} projectRoot @param {string} flowsDir @param {string} id @param {Record<string, string>} param3 */
-function writeFlow(projectRoot, flowsDir, id, { title = id, description = '', promptBody = 'Prompt body' } = {}) {
+function writeFlow(projectRoot, flowsDir, id, { title = id, description = '', promptBody = 'Prompt body', agents = '[codex]' } = {}) {
   const flowDir = path.join(projectRoot, flowsDir, id)
   fs.mkdirSync(path.join(flowDir, 'prompts'), { recursive: true })
   fs.writeFileSync(path.join(flowDir, 'flow.yml'), [
@@ -25,7 +25,7 @@ function writeFlow(projectRoot, flowsDir, id, { title = id, description = '', pr
     `title: ${title}`,
     description ? `description: ${description}` : '',
     'defaults:',
-    '  agents: [codex]',
+    `  agents: ${agents}`,
     'steps:',
     '  - id: one',
     '    title: One',
@@ -41,9 +41,9 @@ test('loadFlow reads flow.yml via configorama and normalizes steps', async () =>
   assert.equal(flow.id, 'review')
   assert.equal(flow.title, 'Review')
   assert.equal(flow.defaults.transport, 'auto')
-  assert.deepEqual(flow.defaults.agents, ['claude', 'gemini', 'codex', 'opencode'])
+  assert.deepEqual(flow.defaults.agents, ['claude', 'antigravity', 'codex', 'opencode'])
   assert.deepEqual(flow.steps.map((step) => step.id), ['review', 'cross-review', 'synthesize'])
-  assert.deepEqual(flow.steps[0].agents, ['claude', 'gemini', 'codex', 'opencode'])
+  assert.deepEqual(flow.steps[0].agents, ['claude', 'antigravity', 'codex', 'opencode'])
   assert.deepEqual(flow.steps[2].agents, ['codex'])
   assert.equal(flow.steps[0].waitFor, 'agent-results')
   assert.equal(flow.steps[0].autoArchive, null)
@@ -85,6 +85,15 @@ test('listFlows only exposes long-descriptions from the fixture flow root', asyn
   assert.ok(fixtureFlow)
   assert.equal(fixtureFlow.source, 'custom')
   assert.equal(loadStepPrompt(fixtureFlow, fixtureFlow.steps[0]).name, 'collect-context')
+})
+
+test('loadFlow maps a project flow\'s retired gemini agent to antigravity', async () => {
+  const projectRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'nax-flow-gemini-'))
+  writeFlow(projectRoot, DEFAULT_PROJECT_FLOWS_DIRS[0], 'gemini-flow', { agents: '[claude, gemini]' })
+
+  const flow = await loadFlow('gemini-flow', { projectRoot })
+  assert.deepEqual(flow.defaults.agents, ['claude', 'antigravity'])
+  assert.deepEqual(flow.steps[0].agents, ['claude', 'antigravity'])
 })
 
 test('listFlows discovers project workflows before bundled workflows', async () => {
@@ -199,7 +208,7 @@ test('loadFlow reads do-next workflow', async () => {
   assert.equal(flow.id, 'do-next')
   assert.equal(flow.title, 'Do Next')
   assert.deepEqual(flow.steps.map((step) => step.id), ['propose', 'synthesize'])
-  assert.deepEqual(flow.steps[0].agents, ['claude', 'gemini', 'codex'])
+  assert.deepEqual(flow.steps[0].agents, ['claude', 'antigravity', 'codex'])
   assert.deepEqual(flow.steps[1].agents, ['codex'])
   assert.equal(loadStepPrompt(flow, flow.steps[0]).name, 'propose-next-task')
   assert.equal(loadStepPrompt(flow, flow.steps[1]).name, 'synthesize-next-task')
@@ -210,7 +219,7 @@ test('loadFlow reads ideas workflow', async () => {
   assert.equal(flow.id, 'ideas')
   assert.equal(flow.title, 'Ideas')
   assert.deepEqual(flow.steps.map((step) => step.id), ['ideate', 'cross-score', 'react', 'synthesize'])
-  assert.deepEqual(flow.steps[0].agents, ['claude', 'gemini', 'codex', 'opencode'])
+  assert.deepEqual(flow.steps[0].agents, ['claude', 'antigravity', 'codex', 'opencode'])
   assert.deepEqual(flow.steps[3].agents, ['codex'])
   assert.equal(loadStepPrompt(flow, flow.steps[0]).name, 'ideate')
   assert.equal(loadStepPrompt(flow, flow.steps[1]).name, 'cross-score')
@@ -237,7 +246,7 @@ test('loadFlow reads added domain workflows', async () => {
     const flow = await loadFlow(id)
     assert.equal(flow.id, id)
     assert.deepEqual(flow.steps.map((step) => step.id), steps)
-    assert.deepEqual(flow.steps[0].agents, ['claude', 'gemini', 'codex'])
+    assert.deepEqual(flow.steps[0].agents, ['claude', 'antigravity', 'codex'])
     assert.deepEqual(flow.steps[flow.steps.length - 1].agents, ['codex'])
     const implementStep = flow.steps.find((step) => step.id === 'implement')
     if (implementStep) {
@@ -295,7 +304,7 @@ test('loadFlow accepts toml flow files through configorama', async () => {
     'agents = ["opencode"]',
     '',
     '[defaults.models]',
-    'opencode = "z-ai/glm-5.2"',
+    'opencode = "deepseek/deepseek-v4-pro"',
     '',
     '[defaults.efforts]',
     'opencode = "max"',
@@ -312,7 +321,7 @@ test('loadFlow accepts toml flow files through configorama', async () => {
   assert.equal(flow.id, 'toml-flow')
   assert.equal(flow.title, 'TOML Flow')
   assert.equal(flow.steps[0].id, 'one')
-  assert.deepEqual(flow.defaults.models, { opencode: 'z-ai/glm-5.2' })
+  assert.deepEqual(flow.defaults.models, { opencode: 'deepseek/deepseek-v4-pro' })
   assert.deepEqual(flow.defaults.efforts, { opencode: 'max' })
   assert.equal(loadStepPrompt(flow, flow.steps[0]).title, 'One')
 })

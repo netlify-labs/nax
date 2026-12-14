@@ -180,12 +180,12 @@ test('hosted Hono mutation routes use Netlify API transport when configured', as
     httpMethod: 'POST',
     path: '/api/agent-runs',
     headers: { 'x-nax-token': 'dashboard-token' },
-    body: '{"prompt":"Audit services","agent":"opencode","models":{"opencode":"z-ai/glm-5.2"},"efforts":{"opencode":"max"}}',
+    body: '{"prompt":"Audit services","agent":"opencode","models":{"opencode":"deepseek/deepseek-v4-pro"},"efforts":{"opencode":"max"}}',
   })
   const standalonePayload = /** @type {{ run: { runnerId: string, model: string, effort: string } }} */ (JSON.parse(standalone.body))
   assert.equal(standalone.statusCode, 202)
   assert.equal(standalonePayload.run.runnerId, 'runner-1')
-  assert.equal(standalonePayload.run.model, 'z-ai/glm-5.2')
+  assert.equal(standalonePayload.run.model, 'deepseek/deepseek-v4-pro')
   assert.equal(standalonePayload.run.effort, 'xhigh')
 
   const cancel = await handler({

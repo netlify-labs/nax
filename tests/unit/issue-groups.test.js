@@ -14,6 +14,13 @@ test('parseWorkflowTitle extracts date, agent, and prompt title', () => {
     agent: 'gemini',
     promptTitle: 'Summarize Consensus',
   })
+  assert.deepEqual(parseWorkflowTitle('2026-12-14 Antigravity Review'), {
+    date: '2026-12-14',
+    agent: 'antigravity',
+    promptTitle: 'Review',
+  })
+  assert.equal(parseWorkflowTitle('2026-12-14 Muse Review')?.agent, 'muse')
+  assert.equal(parseWorkflowTitle('2026-12-14 Grok Review')?.agent, 'grok')
 })
 
 test('parseWorkflowTitle returns null for non-matching titles', () => {

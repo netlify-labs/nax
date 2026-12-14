@@ -6,7 +6,7 @@ export function AgentIcon({ agent }: { agent: string }) {
       </svg>
     )
   }
-  if (agent === 'gemini') {
+  if (agent === 'antigravity' || agent === 'gemini') {
     return (
       <svg viewBox="0 0 16 16" aria-hidden="true" className="agent-icon">
         <path d="M15.5 8.015A7.99 7.99 0 0 0 8.015 15.5h-.03A7.99 7.99 0 0 0 .5 8.015v-.03A7.99 7.99 0 0 0 7.985.5h.03A7.99 7.99 0 0 0 15.5 7.985z" />

@@ -226,8 +226,12 @@ test('workflow configuration flags preserve repeatable instances and provider-ke
 test('agent names are restricted to supported Netlify agents', () => {
   assert.equal(validateAgentName('Codex'), 'codex')
   assert.equal(validateAgentName('OpenCode'), 'opencode')
+  assert.equal(validateAgentName('Antigravity'), 'antigravity')
+  assert.equal(validateAgentName('Gemini'), 'antigravity')
+  assert.equal(validateAgentName('muse'), 'muse')
+  assert.equal(validateAgentName('grok'), 'grok')
   assert.throws(() => validateAgentName('cdx'), /Did you mean codex/)
-  assert.throws(() => validateAgentName('gpt-9'), /Expected one of: claude, gemini, codex, opencode/)
+  assert.throws(() => validateAgentName('gpt-9'), /Expected one of: claude, antigravity, codex, opencode, muse, grok/)
 })
 
 test('dashboard tails by default and --no-tail opts out', async () => {
@@ -286,7 +290,7 @@ test('handoff, admin, and hidden ci route to their handlers', async () => {
   assert.deepEqual(calls.map((call) => call.name), ['handoff', 'handoff', 'sync', 'clean', 'skills', 'skills', 'skills', 'ci'])
   assert.equal(calls[0].args[0], 'run-1')
   assert.equal(/** @type {{ path?: boolean }} */ (calls[0].args[1]).path, true)
-  assert.equal(/** @type {{ agent?: string, workflow?: string }} */ (calls[1].args[1]).agent, 'gemini')
+  assert.equal(/** @type {{ agent?: string, workflow?: string }} */ (calls[1].args[1]).agent, 'antigravity')
   assert.deepEqual(calls[2].args, ['last', {}])
   assert.equal(/** @type {{ force?: boolean }} */ (calls[3].args[1]).force, true)
   assert.equal(calls[4].args[0], 'install')

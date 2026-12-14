@@ -8,5 +8,5 @@ steps:
     action: issue
     submit: new-run
     agents:
-      - { agent: opencode, model: z-ai/glm-5.2, efforts: [low, medium, high] }
+      - { agent: opencode, model: deepseek/deepseek-v4-pro, efforts: [low, medium, high] }
     waitFor: agent-results

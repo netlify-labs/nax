@@ -176,6 +176,6 @@ Then write `## Structured Ideas` as a fenced JSON block:
 ]
 ```
 
-Use your own agent name in IDs when obvious: `CLAUDE-1`, `GEMINI-1`, or `CODEX-1`. If uncertain, use `IDEA-1`.
+Use your own agent name in IDs when obvious: `CLAUDE-1`, `ANTIGRAVITY-1`, or `CODEX-1`. If uncertain, use `IDEA-1`.
 
 Finish with short prose rationale for your top 5 ordering.

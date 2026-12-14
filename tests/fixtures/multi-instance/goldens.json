@@ -70,8 +70,8 @@
           "resolvedFrom": "open"
         },
         {
-          "id": "gemini:auto:auto",
-          "agent": "gemini",
+          "id": "antigravity:auto:auto",
+          "agent": "antigravity",
           "model": null,
           "effort": null,
           "resolvedFrom": "open"
@@ -105,16 +105,16 @@
           "resolvedFrom": "pinned"
         },
         {
-          "id": "gemini:gemini-3.1-pro-preview:auto",
-          "agent": "gemini",
-          "model": "gemini-3.1-pro-preview",
+          "id": "antigravity:gemini-4-argon:auto",
+          "agent": "antigravity",
+          "model": "gemini-4-argon",
           "effort": null,
           "resolvedFrom": "latest"
         },
         {
-          "id": "codex:gpt-5.6-sol:high",
+          "id": "codex:gpt-6-sol:high",
           "agent": "codex",
-          "model": "gpt-5.6-sol",
+          "model": "gpt-6-sol",
           "effort": "high",
           "resolvedFrom": "pinned"
         }
@@ -126,9 +126,9 @@
       "transport": "netlify-api",
       "instances": [
         {
-          "id": "opencode:z-ai/glm-5.2:high",
+          "id": "opencode:deepseek/deepseek-v4-pro:high",
           "agent": "opencode",
-          "model": "z-ai/glm-5.2",
+          "model": "deepseek/deepseek-v4-pro",
           "effort": "high",
           "resolvedFrom": "pinned"
         }
@@ -143,7 +143,7 @@
           "match": "medium"
         }
       ],
-      "_note": "GLM 5.2 supports [high, max]; low and medium clamp up to high; the three-way fan-out then dedupes to one instance. max would translate to wire xhigh only at send."
+      "_note": "DeepSeek V4 Pro supports [high, max]; low and medium clamp up to high; the three-way fan-out then dedupes to one instance. max would translate to wire xhigh only at send."
     },
     {
       "fixture": "duplicate.flow.yml",

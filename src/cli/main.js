@@ -2330,7 +2330,7 @@ function printInteractiveIntroBox() {
       right: terminalTrafficLights(),
     },
     content: {
-      left: "Run a single agent or orchestrate a multi-step agentic workflow using\nthe world's leading AI coding tools: Claude Code, Codex, and Gemini",
+      left: "Run a single agent or orchestrate a multi-step agentic workflow using\nthe world's leading AI coding tools: Claude Code, Codex, and Antigravity",
       paddingLeft: 2,
       paddingRight: 2,
       paddingTop: 0,

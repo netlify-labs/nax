@@ -40,18 +40,18 @@ test('providersFromLineup derives a deduped, ordered provider list', () => {
     'gemini',
     { agent: 'claude', model: 'latest' },
   ]
-  assert.deepEqual(providersFromLineup(lineup), ['claude', 'gemini'])
+  assert.deepEqual(providersFromLineup(lineup), ['claude', 'antigravity'])
 })
 
 test('bare-string flows are unchanged: agents == lineup', () => {
   const flow = normalizeFlow(asFlow({
     id: 'bare',
     title: 'Bare',
-    defaults: { agents: ['claude', 'gemini', 'codex'] },
-    steps: [{ id: 's', title: 'S', prompt: 'prompts/task.md', agents: ['claude', 'gemini', 'codex'] }],
+    defaults: { agents: ['claude', 'antigravity', 'codex'] },
+    steps: [{ id: 's', title: 'S', prompt: 'prompts/task.md', agents: ['claude', 'antigravity', 'codex'] }],
   }), { id: 'bare', file: 'bare.yml', dir: FIXTURE_DIR, source: { type: 'test' } })
-  assert.deepEqual(flow.steps[0].agents, ['claude', 'gemini', 'codex'])
-  assert.deepEqual(flow.steps[0].lineup, ['claude', 'gemini', 'codex'])
+  assert.deepEqual(flow.steps[0].agents, ['claude', 'antigravity', 'codex'])
+  assert.deepEqual(flow.steps[0].lineup, ['claude', 'antigravity', 'codex'])
 })
 
 test('object lineup: agents derived, full lineup preserved, and resolvable end-to-end', () => {

@@ -40,18 +40,30 @@ test('follow-up plan turns additional agents into fresh runners', () => {
   const plan = buildFollowupSubmissionPlan({
     requestedMode: 'follow-up-thread',
     target: codexTarget,
-    agents: ['codex', 'claude', 'gemini'],
+    agents: ['codex', 'claude', 'antigravity'],
   })
 
   assert.deepEqual(plan.submissions.map((submission) => [submission.agent, submission.mode]), [
     ['codex', 'continue-runner'],
     ['claude', 'fresh-runner'],
-    ['gemini', 'fresh-runner'],
+    ['antigravity', 'fresh-runner'],
   ])
   assert.deepEqual(plan.summary, [
     'Codex: follow-up session',
     'Claude: fresh runner',
-    'Gemini: fresh runner',
+    'Antigravity: fresh runner',
+  ])
+})
+
+test('follow-up plan runs a requested gemini agent on antigravity', () => {
+  assert.deepEqual(normalizeAgents(['Gemini', 'antigravity', 'codex']), ['antigravity', 'codex'])
+  const plan = buildFollowupSubmissionPlan({
+    requestedMode: 'follow-up-thread',
+    target: codexTarget,
+    agents: ['gemini'],
+  })
+  assert.deepEqual(plan.submissions.map((submission) => [submission.agent, submission.mode]), [
+    ['antigravity', 'fresh-runner'],
   ])
 })
 

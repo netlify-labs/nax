@@ -1,4 +1,4 @@
-const { SUPPORTED_AGENT_PROVIDERS } = require('./configuration')
+const { SUPPORTED_AGENT_PROVIDERS, normalizeAgentProvider } = require('./configuration')
 const { formatAgentInstanceSpec, parseAgentInstanceList } = require('./instances')
 
 /**
@@ -47,7 +47,8 @@ function normalizeAgentList(value) {
   const seen = new Set()
   const out = []
   for (const item of raw) {
-    const agent = String(item || '').trim()
+    const name = String(item || '').trim()
+    const agent = normalizeAgentProvider(name) || name
     if (!agent || seen.has(agent)) continue
     seen.add(agent)
     out.push(agent)

@@ -473,7 +473,7 @@ export default function App() {
       const selectedInstances = Object.prototype.hasOwnProperty.call(options.stepAgents, node.data.stepId)
         ? options.stepAgents[node.data.stepId]
         : node.data.selectedAgents || node.data.instances
-      const completionOrder = ['claude', 'codex', 'gemini']
+      const completionOrder = ['claude', 'codex', 'antigravity', 'opencode', 'muse', 'grok']
       const activeInstances = [...selectedInstances]
         .sort((left, right) => {
           const leftIndex = completionOrder.indexOf(left.agent)

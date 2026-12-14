@@ -14,6 +14,8 @@ const {
 const { fetchRoundResults, formatRoundResults } = require('../../workflows/round-results')
 const { runGh } = require('./gh-cli')
 const { utf8ByteLength } = require('../../core/prompts/budget')
+const { normalizeAgentProvider } = require('../../core/agents/configuration')
+const { DEFAULT_AGENT_PROVIDERS } = require('../../core/constants')
 
 const ROUND_LABEL_BY_PROMPT = {
   'cross-review': 'Round 1 Outputs',
@@ -305,11 +307,11 @@ function loadPullRequestMeta({ repo, prNumber }) {
 
 /** @param {string} title @returns {string} */
 function inferAgentFromIssueTitle(title) {
-  const match = String(title).match(/\b(claude|gemini|codex|opencode)\b/i)
+  const match = String(title).match(/\b(claude|antigravity|gemini|codex|opencode|muse|grok)\b/i)
   if (!match) {
     throw new Error(`Could not infer agent from issue title "${title}"`)
   }
-  return match[1].toLowerCase()
+  return normalizeAgentProvider(match[1]) || match[1].toLowerCase()
 }
 
 /** @param {string} url @returns {GithubLinkedPullRequest | null} */
@@ -433,7 +435,7 @@ function printCommentPlan(plan, { dryRun }) {
  */
 function buildPlan({ promptName, prompt: promptOverride, options, context = '', roundResults = '', roundResultsRaw = [] }) {
   const prompt = promptOverride || loadPrompt(promptName)
-  const agents = parseCsv(options.agents).length > 0 ? parseCsv(options.agents) : ['claude', 'gemini', 'codex']
+  const agents = parseCsv(options.agents).length > 0 ? parseCsv(options.agents) : DEFAULT_AGENT_PROVIDERS
   const labels = parseCsv(options.labels || options.label)
   const date = options.date || getLocalDate()
   const repo = resolveRepo(options.repo)

@@ -59,7 +59,7 @@ Start your output with `## 2. Structured Consensus` as a fenced JSON block using
       "evidence": "Why multiple reviewers converged on this",
       "suggested_fix": "Concrete next action",
       "confidence": "high",
-      "agents": ["claude", "gemini"]
+      "agents": ["claude", "antigravity"]
     }
   ],
   "contested_findings": [],

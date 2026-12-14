@@ -113,7 +113,7 @@ test('interactive configuration preserves provider choices and submits Max throu
     true,
     'claude-opus-4-8',
     'high',
-    'z-ai/glm-5.2',
+    'deepseek/deepseek-v4-pro',
     'max',
   ])
   const result = await configureAgentsInteractively({
@@ -126,7 +126,7 @@ test('interactive configuration preserves provider choices and submits Max throu
   assert.deepEqual(result, {
     models: {
       claude: 'claude-opus-4-8',
-      opencode: 'z-ai/glm-5.2',
+      opencode: 'deepseek/deepseek-v4-pro',
     },
     efforts: {
       claude: 'high',
@@ -248,11 +248,11 @@ test('single-agent config defaults to the best model and its highest effort', as
 })
 
 test('single-agent config defaults OpenCode to Max and submits xhigh through the resolver', async () => {
-  const harness = promptHarness(['z-ai/glm-5.2', 'max'])
+  const harness = promptHarness(['deepseek/deepseek-v4-pro', 'max'])
   const result = await chooseSingleAgentConfigInteractively({ clack: harness.clack, agent: 'opencode' })
 
   assert.deepEqual(result, {
-    models: { opencode: 'z-ai/glm-5.2' },
+    models: { opencode: 'deepseek/deepseek-v4-pro' },
     efforts: { opencode: 'max' },
   })
   const modelPrompt = harness.calls.find((call) => call.input.message === 'OpenCode model')

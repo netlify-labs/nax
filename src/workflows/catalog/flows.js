@@ -5,6 +5,7 @@ const JSON5 = require('json5')
 const { loadPromptFile } = require('./prompts')
 const { HUMAN_REVIEW_ACTION, HUMAN_REVIEW_SUBMIT, HUMAN_REVIEW_WAIT_FOR, isHumanReviewStep } = require('../human-review')
 const {
+  normalizeAgentProvider,
   normalizeProviderEffortMap,
   normalizeProviderModelMap,
   resolveAgentRunConfig,
@@ -203,7 +204,8 @@ function providersFromLineup(lineup) {
   /** @type {string[]} */
   const out = []
   for (const entry of lineup) {
-    const agent = typeof entry === 'string' ? entry : String(entry.agent || '')
+    const name = typeof entry === 'string' ? entry : String(entry.agent || '')
+    const agent = normalizeAgentProvider(name) || name
     if (agent && !seen.has(agent)) {
       seen.add(agent)
       out.push(agent)

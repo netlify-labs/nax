@@ -1,7 +1,16 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { extractLinkedPullRequest } = require('../../src/integrations/github/issue-plan')
+const { extractLinkedPullRequest, inferAgentFromIssueTitle } = require('../../src/integrations/github/issue-plan')
+
+test('inferAgentFromIssueTitle returns a runnable provider for every agent title', () => {
+  assert.equal(inferAgentFromIssueTitle('2026-12-14 Claude Review'), 'claude')
+  assert.equal(inferAgentFromIssueTitle('2026-12-14 Antigravity Review'), 'antigravity')
+  assert.equal(inferAgentFromIssueTitle('2026-05-07 Gemini Review'), 'antigravity')
+  assert.equal(inferAgentFromIssueTitle('2026-12-14 Muse Review'), 'muse')
+  assert.equal(inferAgentFromIssueTitle('2026-12-14 Grok Review'), 'grok')
+  assert.throws(() => inferAgentFromIssueTitle('2026-12-14 Llama Review'), /Could not infer agent/)
+})
 
 test('extractLinkedPullRequest reads structured session-data PR URLs', () => {
   const linked = extractLinkedPullRequest([

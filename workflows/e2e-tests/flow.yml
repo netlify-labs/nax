@@ -7,7 +7,7 @@ defaults:
   notify: false
   agents:
     - claude
-    - gemini
+    - antigravity
     - codex
 
 steps:
@@ -19,7 +19,7 @@ steps:
     submit: new-run
     agents:
       - claude
-      - gemini
+      - antigravity
       - codex
     waitFor: agent-results
 

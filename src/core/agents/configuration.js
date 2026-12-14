@@ -2,14 +2,14 @@
  * Agent Runner provider, model, and reasoning-effort configuration.
  *
  * Synced from netlify-react-ui AgentConfigModal/models.ts
- * at commit 0a61ba66 on 2026-08-06.
+ * at commit 54df4988 on 2026-12-14.
  *
  * Keep this module's exported catalog serializable. The CLI, dashboard API,
  * and dashboard client all consume the same data.
  */
 
 /**
- * @typedef {'claude' | 'codex' | 'gemini' | 'opencode'} AgentProvider
+ * @typedef {'claude' | 'antigravity' | 'codex' | 'opencode' | 'muse' | 'grok'} AgentProvider
  *
  * @typedef {{
  *   id: string,
@@ -74,7 +74,14 @@
 const AUTO_CONFIGURATION_VALUE = 'auto'
 
 /** @type {AgentProvider[]} */
-const SUPPORTED_AGENT_PROVIDERS = ['claude', 'gemini', 'codex', 'opencode']
+const SUPPORTED_AGENT_PROVIDERS = ['claude', 'antigravity', 'codex', 'opencode', 'muse', 'grok']
+
+/**
+ * Retired provider names and the provider that runs them now. The Agent Runner
+ * no longer runs `gemini`; Antigravity replaced it.
+ * @type {Record<string, AgentProvider>}
+ */
+const AGENT_PROVIDER_ALIASES = { gemini: 'antigravity' }
 
 /** @type {AgentEffortOption[]} */
 const LOW_MEDIUM_HIGH_EFFORTS = [
@@ -83,12 +90,21 @@ const LOW_MEDIUM_HIGH_EFFORTS = [
   { id: 'high', label: 'High' },
 ]
 
+/**
+ * Low/medium/high plus Max, which the provider names `xhigh` on the wire.
+ * @type {AgentEffortOption[]}
+ */
+const LOW_TO_XHIGH_EFFORTS = [
+  ...LOW_MEDIUM_HIGH_EFFORTS,
+  { id: 'max', label: 'Max', wireValue: 'xhigh' },
+]
+
 /** @type {AgentConfigurationCatalog} */
 const AGENT_CONFIGURATION_CATALOG = {
   provenance: {
     source: 'netlify-react-ui AgentConfigModal/models.ts',
-    commit: '0a61ba66',
-    syncedAt: '2026-08-06',
+    commit: '54df4988',
+    syncedAt: '2026-12-14',
   },
   providers: [
     {
@@ -109,13 +125,21 @@ const AGENT_CONFIGURATION_CATALOG = {
       ],
     },
     {
-      id: 'gemini',
-      label: 'Gemini',
-      defaultModel: 'gemini-3.1-pro-preview',
+      id: 'antigravity',
+      label: 'Antigravity',
+      defaultModel: 'gemini-4-argon',
       models: [
-        { id: 'gemini-3.1-pro-preview', label: 'Gemini 3.1 Pro', efforts: LOW_MEDIUM_HIGH_EFFORTS },
-        { id: 'gemini-3.6-flash', label: 'Gemini 3.6 Flash', efforts: LOW_MEDIUM_HIGH_EFFORTS },
-        { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash Lite', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'gemini-4-argon', label: 'Gemini 4 Argon', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        {
+          id: 'gemini-3.1-pro',
+          label: 'Gemini 3.1 Pro',
+          // The Antigravity CLI refuses `medium` for this model.
+          efforts: [
+            { id: 'low', label: 'Low' },
+            { id: 'high', label: 'High' },
+          ],
+        },
+        { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', efforts: LOW_MEDIUM_HIGH_EFFORTS },
       ],
     },
     {
@@ -124,7 +148,9 @@ const AGENT_CONFIGURATION_CATALOG = {
       defaultModel: 'gpt-6.1-sol',
       models: [
         { id: 'gpt-6.1-sol', label: 'GPT 6.1 Sol', efforts: LOW_MEDIUM_HIGH_EFFORTS },
-        { id: 'gpt-5.6-sol', label: 'GPT 5.6 Sol', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'gpt-6-astra', label: 'GPT 6 Astra', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'gpt-6-sol', label: 'GPT 6 Sol', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'gpt-6-luna', label: 'GPT 6 Luna', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'gpt-5.6-terra', label: 'GPT 5.6 Terra', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'gpt-5.6-luna', label: 'GPT 5.6 Luna', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'gpt-5.4-mini', label: 'GPT 5.4 Mini', efforts: LOW_MEDIUM_HIGH_EFFORTS },
@@ -151,13 +177,14 @@ const AGENT_CONFIGURATION_CATALOG = {
           efforts: [],
         },
         {
-          id: 'z-ai/glm-5.2',
-          label: 'GLM 5.2',
+          id: 'z-ai/glm-5.3-flash',
+          label: 'GLM 5.3 Flash',
           efforts: [
+            { id: 'low', label: 'Low' },
             { id: 'high', label: 'High' },
-            { id: 'max', label: 'Max', wireValue: 'xhigh' },
+            { id: 'max', label: 'Max' },
           ],
-          upstreamDefaultEffort: 'high',
+          upstreamDefaultEffort: 'max',
         },
         {
           id: 'deepseek/deepseek-v4-pro',
@@ -169,20 +196,25 @@ const AGENT_CONFIGURATION_CATALOG = {
           upstreamDefaultEffort: 'high',
         },
         {
-          id: '~deepseek/deepseek-v4-flash-latest',
-          label: 'DeepSeek V4 Flash Latest',
+          id: 'deepseek/deepseek-v4.1-flash',
+          label: 'DeepSeek V4.1 Flash',
           efforts: [
             { id: 'low', label: 'Low' },
             { id: 'high', label: 'High' },
             { id: 'max', label: 'Max' },
           ],
-          aliasFor: 'deepseek/deepseek-v4-flash-0731',
           upstreamDefaultEffort: 'high',
         },
         {
-          id: 'x-ai/grok-4.5',
-          label: 'Grok 4.5',
-          efforts: LOW_MEDIUM_HIGH_EFFORTS,
+          id: 'x-ai/grok-4.7',
+          label: 'Grok 4.7',
+          efforts: LOW_TO_XHIGH_EFFORTS,
+          upstreamDefaultEffort: 'high',
+        },
+        {
+          id: 'x-ai/grok-4.6',
+          label: 'Grok 4.6',
+          efforts: LOW_TO_XHIGH_EFFORTS,
           upstreamDefaultEffort: 'high',
         },
         {
@@ -190,6 +222,39 @@ const AGENT_CONFIGURATION_CATALOG = {
           label: 'MiniMax M3',
           efforts: [],
         },
+        {
+          id: 'mistralai/mistral-large-4-0',
+          label: 'Mistral Large 4',
+          efforts: [],
+        },
+      ],
+    },
+    {
+      id: 'muse',
+      label: 'Muse',
+      defaultModel: 'muse-wonder-1.0',
+      models: [
+        { id: 'muse-wonder-1.0', label: 'Muse Wonder 1.0', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'muse-spark-1.3', label: 'Muse Spark 1.3', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+        { id: 'muse-spark-1.2', label: 'Muse Spark 1.2', efforts: LOW_MEDIUM_HIGH_EFFORTS },
+      ],
+    },
+    {
+      id: 'grok',
+      label: 'Grok Build',
+      defaultModel: 'grok-4.7',
+      models: [
+        { id: 'grok-4.7', label: 'Grok 4.7', efforts: LOW_TO_XHIGH_EFFORTS, upstreamDefaultEffort: 'high' },
+        { id: 'grok-4.6', label: 'Grok 4.6', efforts: LOW_TO_XHIGH_EFFORTS, upstreamDefaultEffort: 'high' },
+        { id: 'grok-4.5', label: 'Grok 4.5', efforts: LOW_TO_XHIGH_EFFORTS, upstreamDefaultEffort: 'high' },
+        { id: 'grok-4.3', label: 'Grok 4.3', efforts: LOW_TO_XHIGH_EFFORTS, upstreamDefaultEffort: 'high' },
+        {
+          id: 'grok-4.20-0309-reasoning',
+          label: 'Grok 4.20 Reasoning',
+          efforts: LOW_TO_XHIGH_EFFORTS,
+          upstreamDefaultEffort: 'high',
+        },
+        { id: 'grok-4.20-0309-non-reasoning', label: 'Grok 4.20 Non-Reasoning', efforts: [] },
       ],
     },
   ],
@@ -215,7 +280,8 @@ function normalizedSetting(value) {
 
 /** @param {unknown} value @returns {AgentProvider | undefined} */
 function normalizeAgentProvider(value) {
-  const agent = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  const name = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  const agent = AGENT_PROVIDER_ALIASES[name] || name
   return SUPPORTED_AGENT_PROVIDERS.includes(/** @type {AgentProvider} */ (agent))
     ? /** @type {AgentProvider} */ (agent)
     : undefined
@@ -640,6 +706,7 @@ function formatAgentConfigLabel(config) {
 
 module.exports = {
   AGENT_CONFIGURATION_CATALOG,
+  AGENT_PROVIDER_ALIASES,
   AUTO_CONFIGURATION_VALUE,
   SUPPORTED_AGENT_PROVIDERS,
   catalogModel,

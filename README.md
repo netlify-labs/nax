@@ -2,7 +2,7 @@
 
 # Netlify-Agent-eXecutor (`nax`)
 
-**Run multi-step Netlify Agent workflows across Claude, Codex, Antigravity, OpenCode, Muse, and Grok from your Netlify project.**
+**Run multi-step Netlify Agent workflows across Claude, Codex, Antigravity, OpenCode, and Muse from your Netlify project.**
 
 </div>
 
@@ -54,7 +54,7 @@ You want the best possible coding outcome from the world's leading agentic codin
 | **Step gating** | Round N+1 starts after every instance is terminal; mixed-success rounds continue with survivors. |
 | **Follow-up sessions** | A step can reuse a runner from a prior step so its agent sees its own context. |
 | **Two transports, one CLI** | Run on GitHub Actions or directly via the Netlify Agent Runner API. |
-| **Single-agent runs** | Start Claude, Codex, Antigravity, OpenCode, Muse, or Grok directly without creating a full workflow. |
+| **Single-agent runs** | Start Claude, Codex, Antigravity, OpenCode, or Muse directly without creating a full workflow. |
 | **Model and effort controls** | Pin real provider-specific model IDs and reasoning effort, or leave both on Auto. |
 | **Failure isolation** | Survivors continue after a partial failure; an all-failed step halts the workflow. |
 | **Project-aware Netlify selection** | Multi-project repos prompt for the Netlify project/config to run against. |
@@ -493,7 +493,7 @@ In t3code: **Settings → Providers → Add provider → Show more → Local ACP
 - Each ACP session is one agent runner. The first prompt starts it on the workspace's branch when that branch is pushed; later prompts are follow-up sessions.
 - The project folder must be in a git repository linked to a Netlify site (`netlify link`), or `NETLIFY_SITE_ID` must be set. In a repository that links several sites, a **Netlify site** option picks one, defaulting to the site that contains the folder.
 - Before the first runner starts, nax checks that the site builds the same repository as `git remote origin`, and refuses sites deployed without git or built from another repository.
-- The model picker lists every agent (Claude, Codex, Antigravity, OpenCode, Muse, Grok Build) and its models; effort is the reasoning level.
+- The model picker lists every agent (Claude, Codex, Antigravity, OpenCode, Muse) and its models; effort is the reasoning level.
 - **Changes** decides where each turn's work goes: **Apply locally** (default) applies that session's diff to the workspace, and **Pull request** opens or updates the runner's PR instead. A diff that does not apply cleanly is saved under `.nax/acp-sessions/<session>/` and the workspace is left untouched.
 - Runners work from the pushed branch, or the site's production branch when the local branch is not on origin. The first turn warns you about unpushed commits and uncommitted edits, and tells the remote agent which local work it cannot see. Commit and push what the runner should work on.
 - Progress arrives as the runner's current step, polled every 10 seconds (`--poll-interval <seconds>`); runners do not stream tokens or tool calls. Each turn has the platform's 25-minute limit.
@@ -887,7 +887,7 @@ nax run review --step <step-id>      # re-run one step from scratch
 - **`netlify-api` transport assumes outbound network.** Your machine must reach Netlify's API.
 - **Local site slugs are best-effort.** `nax` can read exact site IDs from `.netlify/state.json`; if a multi-project repo is only linked at the root, per-project options show directories/configs instead of guessed site names.
 - **Sync starts with known local runners.** `nax admin sync last` refreshes the latest local runner. It does not yet discover every remote Agent Runner for a site.
-- **Six supported providers.** Claude, Antigravity, Codex, and opt-in OpenCode, Muse, and Grok Build are supported. `gemini` is accepted as an alias for `antigravity`. Bundled council workflows keep their existing three-provider defaults unless you select another provider.
+- **Five supported providers.** Claude, Antigravity, Codex, and opt-in OpenCode and Muse are supported. `gemini` is accepted as an alias for `antigravity`. Bundled council workflows keep their existing three-provider defaults unless you select another provider.
 - **No automatic rollback.** Partial failures are retained as evidence while surviving instances continue; NAX does not revert work produced by a failed or mixed workflow.
 
 ---

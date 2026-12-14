@@ -150,7 +150,7 @@ A run plan (the dashboard's reviewed plan or MCP `workflow_plan`) records a dige
 | `invalid_lineup` | `agents` is not a list of entries. | Make `agents` an array. |
 | `invalid_lineup_entry` | An `agents` entry has the wrong shape. | Use a provider name or `{ agent, model(s), effort(s) }`. |
 | `invalid_instance_spec` | An instance string is empty or malformed. | Use `provider[:model[:effort]]`. |
-| `unsupported_agent` | An unknown agent provider is named. | Use a supported provider such as `claude`, `antigravity`, `codex`, `opencode`, `muse`, or `grok`. |
+| `unsupported_agent` | An unknown agent provider is named. | Use a supported provider such as `claude`, `antigravity`, `codex`, `opencode`, or `muse`. |
 | `duplicate_instance` | The same provider, model, and effort appear twice in one step. | Vary the model or effort, or remove the duplicate. |
 | `step_instance_limit` | A step resolves to more agent instances than allowed. | Reduce the fan-out or split the work into another step. |
 | `ambiguous_provider_map` | A provider appears more than once, so its `models`/`efforts` map entry is ambiguous. | Put the model and effort inline on each entry. |

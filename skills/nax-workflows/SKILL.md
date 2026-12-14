@@ -8,7 +8,7 @@ description: >-
 
 # nax Workflows
 
-`nax` runs multi-step Netlify Agent Runner workflows across Claude, Codex, Antigravity, OpenCode, Muse, and Grok. Use this skill when a user asks to run one of the bundled flows, recover a stuck workflow, diagnose Agent Runner failures, or add a new flow.
+`nax` runs multi-step Netlify Agent Runner workflows across Claude, Codex, Antigravity, OpenCode, and Muse. Use this skill when a user asks to run one of the bundled flows, recover a stuck workflow, diagnose Agent Runner failures, or add a new flow.
 
 ## Core Commands
 
@@ -17,7 +17,7 @@ nax run review
 nax run ideas
 nax run do-next
 nax run <flow>
-nax run agent <claude|codex|antigravity|opencode|muse|grok> "<prompt>"
+nax run agent <claude|codex|antigravity|opencode|muse> "<prompt>"
 nax run --retry <run-id>
 nax init
 nax handoff

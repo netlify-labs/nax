@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -11,7 +12,20 @@ export interface NetlifyCliConfigOptions {
   env?: NodeJS.ProcessEnv
   home?: string
   platform?: NodeJS.Platform
+  /**
+   * Reads the Netlify CLI's keychain entry for a user id. Defaults to the
+   * macOS `security` tool; injectable for tests and other platforms.
+   */
+  readKeychainToken?: (userId: string) => string
 }
+
+/** Keychain service name netlify-cli (@netlify/dev-utils) stores tokens under. */
+export const NETLIFY_CLI_KEYCHAIN_SERVICE = 'netlify-cli'
+
+/** Set to `1`/`true` to skip the keychain lookup (e.g. to avoid a macOS prompt). */
+export const NETLIFY_KEYCHAIN_DISABLE_ENV = 'NAX_NETLIFY_KEYCHAIN_DISABLED'
+
+const KEYCHAIN_TIMEOUT_MS = 10_000
 
 export interface ResolveNetlifyTokenOptions extends NetlifyCliConfigOptions {
   token?: string
@@ -48,6 +62,42 @@ export function netlifyCliConfigCandidates({
   ])
 }
 
+function userIdFromConfig(value: unknown): string {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return ''
+  }
+  const userId = (value as Record<string, unknown>).userId
+  return typeof userId === 'string' ? userId : ''
+}
+
+/**
+ * netlify-cli >= 23 moves the auth token out of config.json into the OS
+ * keychain (service `netlify-cli`, account = the config's userId). On macOS,
+ * read it with the system `security` tool so no native dependency is needed.
+ * Any failure (no entry, locked keychain, denied access, timeout) returns ''.
+ */
+export function readMacosKeychainToken(userId: string): string {
+  try {
+    const output = execFileSync(
+      '/usr/bin/security',
+      ['find-generic-password', '-s', NETLIFY_CLI_KEYCHAIN_SERVICE, '-a', userId, '-w'],
+      {
+        encoding: 'utf8',
+        timeout: KEYCHAIN_TIMEOUT_MS,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      },
+    )
+    return output.trim()
+  } catch {
+    return ''
+  }
+}
+
+function keychainDisabled(env: NodeJS.ProcessEnv): boolean {
+  const value = String(env[NETLIFY_KEYCHAIN_DISABLE_ENV] || '').trim().toLowerCase()
+  return value === '1' || value === 'true'
+}
+
 function tokenFromConfig(value: unknown): string {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return ''
@@ -80,14 +130,29 @@ export function readNetlifyCliToken(
     }
   }
 
+  let keychainUserId = ''
   for (const filePath of netlifyCliConfigCandidates({ ...options, env })) {
     if (!existsSync(filePath)) continue
     try {
       const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'))
       const token = tokenFromConfig(parsed)
       if (token) return { token, source: filePath }
+      keychainUserId ||= userIdFromConfig(parsed)
     } catch {
       // Missing, unreadable, corrupt, and unfamiliar configs are skipped.
+    }
+  }
+
+  // The CLI is logged in (a config names the user) but keeps the token in the
+  // OS keychain. Only macOS has a default reader; other platforms opt in by
+  // passing readKeychainToken.
+  const platform = options.platform ?? process.platform
+  const readKeychainToken = options.readKeychainToken
+    ?? (platform === 'darwin' ? readMacosKeychainToken : undefined)
+  if (keychainUserId && readKeychainToken && !keychainDisabled(env)) {
+    const token = readKeychainToken(keychainUserId)
+    if (token) {
+      return { token, source: `keychain:${NETLIFY_CLI_KEYCHAIN_SERVICE}` }
     }
   }
   return { token: '', source: '' }

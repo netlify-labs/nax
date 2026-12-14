@@ -8,7 +8,7 @@ Use this when pages work on desktop but need systematic mobile hardening.
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `audit` | claude, gemini, codex | Each agent inspects mobile layout, navigation, touch, and overflow risks. |
+| 1 | `audit` | claude, antigravity, codex | Each agent inspects mobile layout, navigation, touch, and overflow risks. |
 | 2 | `synthesize` | codex | Produces a route-by-route mobile fix plan. |
 | 3 | `implement` | codex | Applies safe responsive fixes. |
 

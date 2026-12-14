@@ -122,7 +122,7 @@ Follow-ups accept a new `prompt` or `promptRef` plus optional `agent`, `model`,
 const sessionHandle = await sdk.followUp(handle, {
   prompt: 'Address the review feedback without changing the public API.',
   agent: 'opencode',
-  model: 'z-ai/glm-5.2',
+  model: 'deepseek/deepseek-v4-pro',
   effort: 'xhigh',
 })
 await save(sdk.serializeHandle(sessionHandle))

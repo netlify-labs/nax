@@ -8,7 +8,7 @@ description: >-
 
 # nax Workflows
 
-`nax` runs multi-step Netlify Agent Runner workflows across Claude, Codex, Gemini, and OpenCode. Use this skill when a user asks to run one of the bundled flows, recover a stuck workflow, diagnose Agent Runner failures, or add a new flow.
+`nax` runs multi-step Netlify Agent Runner workflows across Claude, Codex, Antigravity, OpenCode, Muse, and Grok. Use this skill when a user asks to run one of the bundled flows, recover a stuck workflow, diagnose Agent Runner failures, or add a new flow.
 
 ## Core Commands
 
@@ -17,7 +17,7 @@ nax run review
 nax run ideas
 nax run do-next
 nax run <flow>
-nax run agent <claude|codex|gemini|opencode> "<prompt>"
+nax run agent <claude|codex|antigravity|opencode|muse|grok> "<prompt>"
 nax run --retry <run-id>
 nax init
 nax handoff
@@ -69,7 +69,7 @@ Use for code review. Steps:
 
 Use for project improvement ideation. Steps:
 
-1. `ideate` - Claude, Gemini, and Codex propose ideas.
+1. `ideate` - Claude, Antigravity, and Codex propose ideas.
 2. `cross-score` - each agent scores the other agents' ideas.
 3. `react` - each agent reacts to criticism and defends or concedes.
 4. `synthesize` - Codex produces a ranked plan.
@@ -78,7 +78,7 @@ Use for project improvement ideation. Steps:
 
 Use to pick the next best task. Steps:
 
-1. `propose` - Claude, Gemini, and Codex recommend next tasks.
+1. `propose` - Claude, Antigravity, and Codex recommend next tasks.
 2. `synthesize` - Codex picks and justifies the best next task.
 
 ## Operating Rules

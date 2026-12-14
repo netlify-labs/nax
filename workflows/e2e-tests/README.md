@@ -8,7 +8,7 @@ Use this when a project lacks coverage for signup, onboarding, checkout, dashboa
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `discover` | claude, gemini, codex | Each agent finds critical journeys and test gaps. |
+| 1 | `discover` | claude, antigravity, codex | Each agent finds critical journeys and test gaps. |
 | 2 | `synthesize` | codex | Chooses a minimal, high-value Playwright plan. |
 | 3 | `implement` | codex | Adds tests and supporting setup. |
 

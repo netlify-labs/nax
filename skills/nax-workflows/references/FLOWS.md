@@ -8,8 +8,8 @@ Steps:
 
 | Step | Agents | Submit | Input |
 |------|--------|--------|-------|
-| `review` | claude, gemini, codex | new-run | none |
-| `cross-review` | claude, gemini, codex | follow-up | `review` |
+| `review` | claude, antigravity, codex | new-run | none |
+| `cross-review` | claude, antigravity, codex | follow-up | `review` |
 | `synthesize` | codex | new-run | `review`, `cross-review` |
 
 Run examples:
@@ -28,9 +28,9 @@ Steps:
 
 | Step | Agents | Submit | Input |
 |------|--------|--------|-------|
-| `ideate` | claude, gemini, codex | new-run | none |
-| `cross-score` | claude, gemini, codex | follow-up | `ideate` |
-| `react` | claude, gemini, codex | follow-up | `ideate`, `cross-score` |
+| `ideate` | claude, antigravity, codex | new-run | none |
+| `cross-score` | claude, antigravity, codex | follow-up | `ideate` |
+| `react` | claude, antigravity, codex | follow-up | `ideate`, `cross-score` |
 | `synthesize` | codex | new-run | `ideate`, `cross-score`, `react` |
 
 Run examples:
@@ -49,7 +49,7 @@ Steps:
 
 | Step | Agents | Submit | Input |
 |------|--------|--------|-------|
-| `propose` | claude, gemini, codex | new-run | none |
+| `propose` | claude, antigravity, codex | new-run | none |
 | `synthesize` | codex | new-run | `propose` |
 
 Run examples:

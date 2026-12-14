@@ -8,7 +8,7 @@ Use this for marketing sites, docs sites, content-heavy products, or any public 
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `audit` | claude, gemini, codex | Each agent inspects SEO issues from routes, metadata, links, and assets. |
+| 1 | `audit` | claude, antigravity, codex | Each agent inspects SEO issues from routes, metadata, links, and assets. |
 | 2 | `synthesize` | codex | Produces a ranked remediation plan with file references. |
 
 ## Run

@@ -27,7 +27,7 @@ nax init [OPTIONS]
 
 ```sh
 nax run [flow] [OPTIONS]
-nax run agent <claude|codex|gemini|opencode> [prompt...] [OPTIONS]
+nax run agent <claude|codex|antigravity|opencode|muse|grok> [prompt...] [OPTIONS]
 ```
 
 | Flag | Purpose |
@@ -59,7 +59,7 @@ Use `--agents` for repeated providers, bake-offs, and effort sweeps:
 nax run review \
   --agents claude:claude-opus-5:low \
   --agents claude:claude-opus-5:high \
-  --agents gemini:latest:high
+  --agents antigravity:latest:high
 ```
 
 Bare values such as `--agents claude,codex` remain Auto on the wire. The

@@ -8,7 +8,7 @@ Use this for onboarding, handoff, or cleaning up outdated docs.
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `audit` | claude, gemini, codex | Each agent compares docs to code and finds gaps. |
+| 1 | `audit` | claude, antigravity, codex | Each agent compares docs to code and finds gaps. |
 | 2 | `synthesize` | codex | Selects a scoped documentation update plan. |
 | 3 | `implement` | codex | Updates the highest-value docs. |
 

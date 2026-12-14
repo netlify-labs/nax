@@ -38,7 +38,7 @@ nax run documentation
 
 ```sh
 nax run agent codex "Review this branch for regressions"
-nax run agent gemini --prompt "Check for broken links"
+nax run agent antigravity --prompt "Check for broken links"
 nax run agent claude "Audit authentication" --model claude-opus-4-8 --effort high
 ```
 
@@ -84,18 +84,18 @@ nax run review \
   --agents claude:claude-fable-5:high
 nax run review \
   --agents claude:latest:high \
-  --agents gemini:latest:high \
+  --agents antigravity:latest:high \
   --agents codex:latest:high
 nax run review \
   --agents claude,codex \
   --models claude=claude-opus-4-8 \
   --efforts claude=high \
-  --models codex=gpt-5.6-sol \
+  --models codex=gpt-6-sol \
   --efforts codex=high
-nax run review --step-agents review=gemini,codex --step-agents synthesize=codex
+nax run review --step-agents review=antigravity,codex --step-agents synthesize=codex
 nax run review \
-  --step-models review:gemini=gemini-3.1-pro-preview \
-  --step-efforts review:gemini=medium
+  --step-models review:antigravity=gemini-4-argon \
+  --step-efforts review:antigravity=medium
 ```
 
 The execution unit is an agent instance: one provider, optional model, and
@@ -115,7 +115,7 @@ effort, inherited effort resets to Auto. `agent=auto` explicitly clears a pin;
 Auto is never sent to the SDK.
 
 Known incompatible combinations fail before a run starts. Unknown future IDs
-are forwarded with a warning. For OpenCode GLM 5.2 and DeepSeek V4 Pro, the
+are forwarded with a warning. For OpenCode DeepSeek V4 Pro and DeepSeek V4 Pro, the
 displayed Max effort is sent as `xhigh`.
 
 Pinned or repeated-provider lineups require the Netlify API transport. Each

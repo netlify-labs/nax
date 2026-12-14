@@ -17,7 +17,7 @@
     --teal: #00c7b7;
     --teal-dim: #0a4f49;
     --claude: #d97757;
-    --gemini: #4796e3;
+    --antigravity: #4796e3;
     --codex: #10a37f;
     --human: #e0b341;
     --radius: 14px;
@@ -111,10 +111,10 @@
   .chip { display: flex; align-items: center; gap: 7px; font-size: 11.5px; padding: 3px 6px; border-radius: 7px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
   .chip .d { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
   .chip.claude .d { background: var(--claude); box-shadow: 0 0 8px var(--claude); }
-  .chip.gemini .d { background: var(--gemini); box-shadow: 0 0 8px var(--gemini); }
+  .chip.antigravity .d { background: var(--antigravity); box-shadow: 0 0 8px var(--antigravity); }
   .chip.codex  .d { background: var(--codex);  box-shadow: 0 0 8px var(--codex); }
   .chip.claude { animation: chipglow 3s infinite; }
-  .chip.gemini { animation: chipglow 3s infinite .4s; }
+  .chip.antigravity { animation: chipglow 3s infinite .4s; }
   .chip.codex  { animation: chipglow 3s infinite .8s; }
 
   /* connectors */
@@ -147,7 +147,7 @@
     <span class="kicker"><span class="dot"></span> nax · netlify agent executor</span>
     <h1>The world's leading AI coding tools,<br><b>working together</b> to produce the <b>best results.</b></h1>
     <p class="lede">
-      <b>Claude, Gemini, and Codex</b> are each elite on their own. <code>nax</code> lets all three work together through Netlify Agent Runners.
+      <b>Claude, Antigravity, and Codex</b> are each elite on their own. <code>nax</code> lets all three work together through Netlify Agent Runners.
       They run in parallel, then cross-review, score, and synthesize each other's work, so the output is better than any single model could produce alone.
       You do the obvious first step; the harnesses go wild on what comes next.
     </p>
@@ -158,7 +158,7 @@
       <h3>The three agents</h3>
       <div class="agents">
         <span class="chip claude"><span class="d"></span> Claude</span>
-        <span class="chip gemini"><span class="d"></span> Gemini</span>
+        <span class="chip antigravity"><span class="d"></span> Antigravity</span>
         <span class="chip codex"><span class="d"></span> Codex</span>
       </div>
       <p class="lede" style="font-size:12.5px;margin-top:12px;">Fixed trio. They run remotely, in parallel, on the same prompt.</p>
@@ -192,7 +192,7 @@ const ICONS = {
   output:      '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 11 V2 M5 5 L8 2 L11 5 M3 11 V14 H13 V11" stroke="#8aa39b" stroke-width="1.5" fill="none"/></svg>',
   loop:        '<svg width="16" height="16" viewBox="0 0 16 16"><g class="flywheel"><path d="M13 8 A5 5 0 1 1 8 3" stroke="#e0b341" stroke-width="1.6" fill="none"/><path d="M8 1 L8 5 L11 3 Z" fill="#e0b341"/></g></svg>',
 };
-const AGENT_LABEL = { claude: 'Claude', gemini: 'Gemini', codex: 'Codex' };
+const AGENT_LABEL = { claude: 'Claude', antigravity: 'Antigravity', codex: 'Codex' };
 
 const SHAPE_LEGEND = [
   ['fanout', 'Council — fan-out → synthesize'],
@@ -210,7 +210,7 @@ const FLOWS = [
     wow: 'I built the obvious thing; three models told me what’s next and filed the tickets.',
     stages: [
       { kind: 'task', label: 'Scaffold docs site', sub: '1 agent' },
-      { kind: 'fanout', label: 'Propose next 5 features', agents: ['claude','gemini','codex'] },
+      { kind: 'fanout', label: 'Propose next 5 features', agents: ['claude','antigravity','codex'] },
       { kind: 'synth', label: 'Rank into a roadmap', sub: 'codex' },
       { kind: 'output', label: 'Open GitHub issues' },
     ] },
@@ -218,7 +218,7 @@ const FLOWS = [
     wow: 'Zero-touch: the PR reviews itself with three frontier models that argue before commenting.',
     stages: [
       { kind: 'trigger', label: 'PR opened', sub: 'github event' },
-      { kind: 'fanout', label: 'Review the diff', agents: ['claude','gemini','codex'] },
+      { kind: 'fanout', label: 'Review the diff', agents: ['claude','antigravity','codex'] },
       { kind: 'crossreview', label: 'Cross-review the reviews', sub: 'kill false positives' },
       { kind: 'synth', label: 'One consensus comment' },
       { kind: 'output', label: 'Post back to PR' },
@@ -227,7 +227,7 @@ const FLOWS = [
     wow: 'Three competing drafts, side by side; you pick the winner, then it gets polished.',
     stages: [
       { kind: 'task', label: '"We need a real README"' },
-      { kind: 'fanout', label: 'Write 3 competing READMEs', agents: ['claude','gemini','codex'] },
+      { kind: 'fanout', label: 'Write 3 competing READMEs', agents: ['claude','antigravity','codex'] },
       { kind: 'gate', label: 'Human picks the winner' },
       { kind: 'synth', label: 'Polish pass on winner' },
     ] },
@@ -236,7 +236,7 @@ const FLOWS = [
     stages: [
       { kind: 'task', label: 'Implement feature X' },
       { kind: 'agent', label: 'Claude builds it', agents: ['claude'] },
-      { kind: 'agent', label: 'Gemini red-teams + breaking tests', agents: ['gemini'] },
+      { kind: 'agent', label: 'Antigravity red-teams + breaking tests', agents: ['antigravity'] },
       { kind: 'agent', label: 'Codex referees real bugs', agents: ['codex'] },
       { kind: 'loop', label: 'Loop until clean' },
     ] },
@@ -244,7 +244,7 @@ const FLOWS = [
     wow: 'New issue gets scored on severity / effort / blast-radius and ranked into your backlog automatically.',
     stages: [
       { kind: 'trigger', label: 'Issue opened', sub: 'github event' },
-      { kind: 'jury', label: 'Score 0–1000 on a rubric', agents: ['claude','gemini','codex'] },
+      { kind: 'jury', label: 'Score 0–1000 on a rubric', agents: ['claude','antigravity','codex'] },
       { kind: 'synth', label: 'Rank the backlog' },
       { kind: 'output', label: 'Comment triage verdict' },
     ] },
@@ -253,28 +253,28 @@ const FLOWS = [
     stages: [
       { kind: 'task', label: 'Bump a major dependency' },
       { kind: 'agent', label: 'Claude: mechanical migration', agents: ['claude'] },
-      { kind: 'agent', label: 'Gemini: fix type/test fallout', agents: ['gemini'] },
+      { kind: 'agent', label: 'Antigravity: fix type/test fallout', agents: ['antigravity'] },
       { kind: 'agent', label: 'Codex: changelog + upgrade guide', agents: ['codex'] },
     ] },
   { n: 7, title: 'Landing Page → Council → Bake-off', tag: 'Council + Bake-off',
     wow: 'Two shapes snap together like Lego: brainstorm three directions, build all three, you choose.',
     stages: [
       { kind: 'task', label: 'Build a marketing page' },
-      { kind: 'fanout', label: 'Brainstorm 3 directions', agents: ['claude','gemini','codex'] },
-      { kind: 'fanout', label: 'Build all 3 in parallel', agents: ['claude','gemini','codex'] },
+      { kind: 'fanout', label: 'Brainstorm 3 directions', agents: ['claude','antigravity','codex'] },
+      { kind: 'fanout', label: 'Build all 3 in parallel', agents: ['claude','antigravity','codex'] },
       { kind: 'gate', label: 'Human picks the direction' },
     ] },
   { n: 8, title: 'Codebase Onboarding → Three Lenses', tag: 'Council',
     wow: 'Each agent works a different lens, turning raw parallelism into real coverage.',
     stages: [
       { kind: 'task', label: '"Explain this repo"' },
-      { kind: 'fanout', label: 'Data-flow / failure-modes / extension-points', agents: ['claude','gemini','codex'] },
+      { kind: 'fanout', label: 'Data-flow / failure-modes / extension-points', agents: ['claude','antigravity','codex'] },
       { kind: 'synth', label: 'One onboarding guide' },
     ] },
   { n: 9, title: 'Idea Flywheel', tag: 'Flywheel',
     wow: 'The hero loop: ideate → cross-score → defend → synthesize. The bundled "ideas" flow.',
     stages: [
-      { kind: 'fanout', label: 'Ideate', agents: ['claude','gemini','codex'] },
+      { kind: 'fanout', label: 'Ideate', agents: ['claude','antigravity','codex'] },
       { kind: 'jury', label: 'Cross-score on rubric' },
       { kind: 'crossreview', label: 'React / defend' },
       { kind: 'synth', label: 'Synthesize' },
@@ -284,7 +284,7 @@ const FLOWS = [
     wow: 'Three auditors find vulns, dedup, then you approve before a single fix is written.',
     stages: [
       { kind: 'task', label: 'Audit the codebase' },
-      { kind: 'fanout', label: 'Find vulnerabilities', agents: ['claude','gemini','codex'] },
+      { kind: 'fanout', label: 'Find vulnerabilities', agents: ['claude','antigravity','codex'] },
       { kind: 'synth', label: 'Dedup + synthesize' },
       { kind: 'gate', label: 'Approve fixes?' },
       { kind: 'output', label: 'Implement approved only' },
@@ -293,7 +293,7 @@ const FLOWS = [
     wow: 'Compose nax with GitHub cron: wake up to a prioritized backlog of perf / a11y / SEO issues.',
     stages: [
       { kind: 'trigger', label: 'GitHub cron (schedule:)', sub: 'external scheduler' },
-      { kind: 'fanout', label: 'Audit perf + a11y + SEO', agents: ['claude','gemini','codex'] },
+      { kind: 'fanout', label: 'Audit perf + a11y + SEO', agents: ['claude','antigravity','codex'] },
       { kind: 'synth', label: 'Prioritize findings' },
       { kind: 'output', label: 'File issues' },
     ] },

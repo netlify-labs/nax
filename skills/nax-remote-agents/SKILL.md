@@ -2,10 +2,10 @@
 name: nax-remote-agents
 description: >-
   Use when an agent needs to delegate a single task to a remote Netlify Agent
-  Runner (Claude, Codex, Gemini, or OpenCode) with nax, such as a second-opinion
+  Runner (Claude, Codex, Antigravity, OpenCode, Muse, or Grok) with nax, such as a second-opinion
   code or plan review, an investigation, or an implementation on a branch, and
   then read the result back locally. Also when the user says "use a remote
-  agent", "run this on a Netlify agent", "get a Codex/Gemini review", or
+  agent", "run this on a Netlify agent", "get a Codex/Antigravity review", or
   "nax run agent".
 ---
 
@@ -78,7 +78,7 @@ If the work the runner needs is local only:
 ## Run It
 
 ```bash
-nax run agent <claude|codex|gemini|opencode> \
+nax run agent <claude|codex|antigravity|opencode|muse|grok> \
   --prompt "$(cat /path/to/prompt.md)" \
   --branch <branch-or-#pr> \
   --transport netlify-api \
@@ -97,7 +97,7 @@ nax run agent <claude|codex|gemini|opencode> \
 
 ### Choose agent, model, effort
 
-- **Agent** (positional): `claude`, `codex`, `gemini`, or `opencode`. Pick what the user asked for. For a second opinion on your own work, pick a different provider from yourself.
+- **Agent** (positional): `claude`, `codex`, `antigravity`, `opencode`, `muse`, or `grok`. Pick what the user asked for. For a second opinion on your own work, pick a different provider from yourself.
 - **Model** (`--model <id>`): omit it for Auto (the runner's default), which is the safest choice. If the user names a model, pass its exact provider model id (for example `--model gpt-6.1-sol`). Ids outside nax's bundled catalog pass through with a warning and are validated by the backend, so a typo fails at submit time, not earlier.
 - **Effort** (`--effort <level>`): usually `low`, `medium`, or `high`, depending on the model. Effort requires a model; omit both for Auto.
 - **Codex reviews default:** when asked for a Codex review or cross-check and no model is named, use `nax run agent codex --model gpt-6.1-sol --effort high`.

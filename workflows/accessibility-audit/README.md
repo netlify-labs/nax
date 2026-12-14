@@ -8,7 +8,7 @@ Use this for pre-launch accessibility hardening or to make a UI more keyboard, s
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `audit` | claude, gemini, codex | Each agent finds accessibility issues with user impact and file references. |
+| 1 | `audit` | claude, antigravity, codex | Each agent finds accessibility issues with user impact and file references. |
 | 2 | `synthesize` | codex | Deduplicates findings and ranks fixes. |
 | 3 | `implement` | codex | Applies focused fixes and verifies them when tooling exists. |
 

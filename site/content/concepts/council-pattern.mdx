@@ -22,7 +22,7 @@ flowchart TD
   input[Task, repo, PR, or issue]
   fanout[Independent first pass]
   claude[Claude]
-  gemini[Gemini]
+  antigravity[Antigravity]
   codex[Codex]
   opencode[OpenCode, opt-in]
   cross[Cross-review findings]
@@ -33,11 +33,11 @@ flowchart TD
 
   input --> fanout
   fanout --> claude
-  fanout --> gemini
+  fanout --> antigravity
   fanout --> codex
   fanout --> opencode
   claude --> cross
-  gemini --> cross
+  antigravity --> cross
   codex --> cross
   opencode --> cross
   cross --> consensus
@@ -76,10 +76,10 @@ nax run review \
   --agents claude,codex \
   --models claude=claude-opus-4-8 \
   --efforts claude=high
-nax run review --step-agents cross-review=gemini --step-agents synthesize=codex
+nax run review --step-agents cross-review=antigravity --step-agents synthesize=codex
 ```
 
-Bundled councils default to Claude, Gemini, and Codex. OpenCode is a selectable fourth member — add it with `--agents claude,gemini,codex,opencode` (or per step) when you want a wider spread of models.
+Bundled councils default to Claude, Antigravity, and Codex. OpenCode is a selectable fourth member — add it with `--agents claude,antigravity,codex,opencode` (or per step) when you want a wider spread of models.
 
 Use the full council when a task is high risk or ambiguous. Use a smaller agent set for cheap triage, targeted follow-up, or quick checks before spending more tokens.
 

@@ -229,9 +229,9 @@ test('agent names are restricted to supported Netlify agents', () => {
   assert.equal(validateAgentName('Antigravity'), 'antigravity')
   assert.equal(validateAgentName('Gemini'), 'antigravity')
   assert.equal(validateAgentName('muse'), 'muse')
-  assert.equal(validateAgentName('grok'), 'grok')
+  assert.throws(() => validateAgentName('grok'), /Unknown agent "grok"/)
   assert.throws(() => validateAgentName('cdx'), /Did you mean codex/)
-  assert.throws(() => validateAgentName('gpt-9'), /Expected one of: claude, antigravity, codex, opencode, muse, grok/)
+  assert.throws(() => validateAgentName('gpt-9'), /Expected one of: claude, antigravity, codex, opencode, muse\./)
 })
 
 test('dashboard tails by default and --no-tail opts out', async () => {

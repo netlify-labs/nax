@@ -62,14 +62,6 @@ const EXPECTED_MODELS = {
     'muse-spark-1.3',
     'muse-spark-1.2',
   ],
-  grok: [
-    'grok-4.7',
-    'grok-4.6',
-    'grok-4.5',
-    'grok-4.3',
-    'grok-4.20-0309-reasoning',
-    'grok-4.20-0309-non-reasoning',
-  ],
 }
 
 const EXPECTED_LABELS = {
@@ -105,16 +97,10 @@ const EXPECTED_LABELS = {
   'muse-wonder-1.0': 'Muse Wonder 1.0',
   'muse-spark-1.3': 'Muse Spark 1.3',
   'muse-spark-1.2': 'Muse Spark 1.2',
-  'grok-4.7': 'Grok 4.7',
-  'grok-4.6': 'Grok 4.6',
-  'grok-4.5': 'Grok 4.5',
-  'grok-4.3': 'Grok 4.3',
-  'grok-4.20-0309-reasoning': 'Grok 4.20 Reasoning',
-  'grok-4.20-0309-non-reasoning': 'Grok 4.20 Non-Reasoning',
 }
 
 test('catalog matches the verified React UI snapshot and remains serializable', () => {
-  assert.deepEqual(SUPPORTED_AGENT_PROVIDERS, ['claude', 'antigravity', 'codex', 'opencode', 'muse', 'grok'])
+  assert.deepEqual(SUPPORTED_AGENT_PROVIDERS, ['claude', 'antigravity', 'codex', 'opencode', 'muse'])
   assert.deepEqual(AGENT_CONFIGURATION_CATALOG.provenance, {
     source: 'netlify-react-ui AgentConfigModal/models.ts',
     commit: '54df4988',
@@ -155,6 +141,11 @@ test('gemini is an alias for antigravity everywhere a provider is named', () => 
   )
   assert.equal(getAgentProviderLabel('gemini'), 'Antigravity')
   assert.equal(getBestModelForProvider('gemini'), 'gemini-4-argon')
+})
+
+test('grok is not a provider until the Agent Runner enables it', () => {
+  assert.equal(normalizeAgentProvider('grok'), undefined)
+  assert.throws(() => validateAgentConfig({ agent: 'grok' }), { code: 'unsupported_agent' })
 })
 
 test('Auto omits both model and effort', () => {
@@ -199,16 +190,10 @@ test('restricted effort matrices and Max wire translations are exhaustive', () =
     ['opencode', 'minimax/minimax-m3', [], {}],
     ['opencode', 'mistralai/mistral-large-4-0', [], {}],
     ['antigravity', 'gemini-3.1-pro', ['low', 'high'], {}],
-    ['grok', 'grok-4.7', ['low', 'medium', 'high', 'max'], { max: 'xhigh' }],
-    ['grok', 'grok-4.6', ['low', 'medium', 'high', 'max'], { max: 'xhigh' }],
-    ['grok', 'grok-4.5', ['low', 'medium', 'high', 'max'], { max: 'xhigh' }],
-    ['grok', 'grok-4.3', ['low', 'medium', 'high', 'max'], { max: 'xhigh' }],
-    ['grok', 'grok-4.20-0309-reasoning', ['low', 'medium', 'high', 'max'], { max: 'xhigh' }],
-    ['grok', 'grok-4.20-0309-non-reasoning', [], {}],
   ]
   assert.deepEqual(
-    cases.filter(([agent]) => agent === 'opencode' || agent === 'grok').map(([, model]) => model),
-    [...EXPECTED_MODELS.opencode, ...EXPECTED_MODELS.grok],
+    cases.filter(([agent]) => agent === 'opencode').map(([, model]) => model),
+    EXPECTED_MODELS.opencode,
   )
   const candidateEfforts = ['low', 'medium', 'high', 'max', 'xhigh']
 
@@ -372,7 +357,6 @@ test('getBestModelForProvider returns the flagship model per provider', () => {
   assert.equal(getBestModelForProvider('codex'), 'gpt-6.1-sol')
   assert.equal(getBestModelForProvider('opencode'), 'moonshotai/kimi-k3')
   assert.equal(getBestModelForProvider('muse'), 'muse-wonder-1.0')
-  assert.equal(getBestModelForProvider('grok'), 'grok-4.7')
   assert.equal(getBestModelForProvider('unknown-provider'), 'auto')
 })
 
@@ -380,7 +364,6 @@ test('getHighestEffortForModel returns the top catalog effort or auto', () => {
   assert.equal(getHighestEffortForModel('claude', 'claude-opus-5'), 'high')
   assert.equal(getHighestEffortForModel('opencode', 'z-ai/glm-5.3-flash'), 'max')
   assert.equal(getHighestEffortForModel('antigravity', 'gemini-3.1-pro'), 'high')
-  assert.equal(getHighestEffortForModel('grok', 'grok-4.20-0309-non-reasoning'), 'auto')
   assert.equal(getHighestEffortForModel('opencode', 'moonshotai/kimi-k3'), 'max')
   assert.equal(getHighestEffortForModel('opencode', 'moonshotai/kimi-k2.7-code'), 'auto')
   assert.equal(getHighestEffortForModel('claude', 'auto'), 'auto')
@@ -396,7 +379,6 @@ test('catalog exposes a configurable defaultModel per provider (Claude = Opus 5.
     codex: 'gpt-6.1-sol',
     opencode: 'moonshotai/kimi-k3',
     muse: 'muse-wonder-1.0',
-    grok: 'grok-4.7',
   })
   // every defaultModel is a real model of its provider
   for (const p of AGENT_CONFIGURATION_CATALOG.providers) {

@@ -9,7 +9,7 @@
  */
 
 /**
- * @typedef {'claude' | 'antigravity' | 'codex' | 'opencode' | 'muse' | 'grok'} AgentProvider
+ * @typedef {'claude' | 'antigravity' | 'codex' | 'opencode' | 'muse'} AgentProvider
  *
  * @typedef {{
  *   id: string,
@@ -74,7 +74,7 @@
 const AUTO_CONFIGURATION_VALUE = 'auto'
 
 /** @type {AgentProvider[]} */
-const SUPPORTED_AGENT_PROVIDERS = ['claude', 'antigravity', 'codex', 'opencode', 'muse', 'grok']
+const SUPPORTED_AGENT_PROVIDERS = ['claude', 'antigravity', 'codex', 'opencode', 'muse']
 
 /**
  * Retired provider names and the provider that runs them now. The Agent Runner
@@ -237,24 +237,6 @@ const AGENT_CONFIGURATION_CATALOG = {
         { id: 'muse-wonder-1.0', label: 'Muse Wonder 1.0', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'muse-spark-1.3', label: 'Muse Spark 1.3', efforts: LOW_MEDIUM_HIGH_EFFORTS },
         { id: 'muse-spark-1.2', label: 'Muse Spark 1.2', efforts: LOW_MEDIUM_HIGH_EFFORTS },
-      ],
-    },
-    {
-      id: 'grok',
-      label: 'Grok Build',
-      defaultModel: 'grok-4.7',
-      models: [
-        { id: 'grok-4.7', label: 'Grok 4.7', efforts: LOW_TO_XHIGH_EFFORTS, upstreamDefaultEffort: 'high' },
-        { id: 'grok-4.6', label: 'Grok 4.6', efforts: LOW_TO_XHIGH_EFFORTS, upstreamDefaultEffort: 'high' },
-        { id: 'grok-4.5', label: 'Grok 4.5', efforts: LOW_TO_XHIGH_EFFORTS, upstreamDefaultEffort: 'high' },
-        { id: 'grok-4.3', label: 'Grok 4.3', efforts: LOW_TO_XHIGH_EFFORTS, upstreamDefaultEffort: 'high' },
-        {
-          id: 'grok-4.20-0309-reasoning',
-          label: 'Grok 4.20 Reasoning',
-          efforts: LOW_TO_XHIGH_EFFORTS,
-          upstreamDefaultEffort: 'high',
-        },
-        { id: 'grok-4.20-0309-non-reasoning', label: 'Grok 4.20 Non-Reasoning', efforts: [] },
       ],
     },
   ],

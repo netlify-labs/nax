@@ -417,7 +417,7 @@ function buildNaxProgram({
     content: [
       'NAX runs repeatable multi-step agent workflows for Netlify Agent Runners.',
       '',
-      'Use Claude, Codex, Antigravity, OpenCode, Muse, and Grok across implementations, reviews, handoffs, and custom flows.',
+      'Use Claude, Codex, Antigravity, OpenCode, and Muse across implementations, reviews, handoffs, and custom flows.',
       '',
       'Docs: https://netlify-agent-executor.netlify.app/',
     ].join('\n'),

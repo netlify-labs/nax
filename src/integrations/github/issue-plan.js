@@ -307,7 +307,7 @@ function loadPullRequestMeta({ repo, prNumber }) {
 
 /** @param {string} title @returns {string} */
 function inferAgentFromIssueTitle(title) {
-  const match = String(title).match(/\b(claude|antigravity|gemini|codex|opencode|muse|grok)\b/i)
+  const match = String(title).match(/\b(claude|antigravity|gemini|codex|opencode|muse)\b/i)
   if (!match) {
     throw new Error(`Could not infer agent from issue title "${title}"`)
   }

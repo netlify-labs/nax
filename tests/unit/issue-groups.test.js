@@ -20,7 +20,6 @@ test('parseWorkflowTitle extracts date, agent, and prompt title', () => {
     promptTitle: 'Review',
   })
   assert.equal(parseWorkflowTitle('2026-12-14 Muse Review')?.agent, 'muse')
-  assert.equal(parseWorkflowTitle('2026-12-14 Grok Review')?.agent, 'grok')
 })
 
 test('parseWorkflowTitle returns null for non-matching titles', () => {

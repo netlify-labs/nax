@@ -8,7 +8,7 @@ const {
 } = require('../integrations/github/comment-markers')
 const { findStructuredBlocks } = require('./findings/extract')
 
-const PROMPT_HEADER_PATTERN = /^@\S+\s+(claude|antigravity|gemini|codex|opencode|muse|grok)\b/i
+const PROMPT_HEADER_PATTERN = /^@\S+\s+(claude|antigravity|gemini|codex|opencode|muse)\b/i
 const RESULT_HEADING_PATTERN = /^###\s+Result:[^\n]*\n+/m
 const CHAINING_NOISE_SECTION_NAMES = new Set([
   'repository state',
@@ -123,7 +123,7 @@ function pickAgentReplyComment(comments) {
 }
 
 function inferAgentFromTitle(title) {
-  const match = String(title || '').match(/\b(claude|antigravity|gemini|codex|opencode|muse|grok)\b/i)
+  const match = String(title || '').match(/\b(claude|antigravity|gemini|codex|opencode|muse)\b/i)
   if (!match) return null
   return match[1].toLowerCase()
 }

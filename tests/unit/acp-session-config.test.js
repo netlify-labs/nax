@@ -31,7 +31,7 @@ test('model option groups every agent so ACP clients drive one model picker', ()
   assert.equal(model.currentValue, 'claude:auto')
   const modelGroups = /** @type {AcpSelectGroup[]} */ (model.options)
   const groups = modelGroups.map((group) => group.group)
-  assert.deepEqual(groups, ['claude', 'antigravity', 'codex', 'opencode', 'muse', 'grok'])
+  assert.deepEqual(groups, ['claude', 'antigravity', 'codex', 'opencode', 'muse'])
   const claude = modelGroups[0]
   assert.equal(claude.name, 'Claude')
   assert.deepEqual(claude.options[0], { value: 'claude:auto', name: 'Claude Auto' })

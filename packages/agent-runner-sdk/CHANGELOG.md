@@ -4,6 +4,14 @@ All notable changes to `nax-agent-runner-sdk` are recorded here.
 
 ## Unreleased
 
+- `readNetlifyCliToken` / `resolveNetlifyToken` now find the token netlify-cli
+  keeps in the OS keychain. netlify-cli >= 23 moves `auth.token` out of
+  `config.json` into the keychain (service `netlify-cli`, account = the config's
+  `userId`), which left nax with "Netlify API token is required" while
+  `netlify status` still worked. After `NETLIFY_AUTH_TOKEN` and the plaintext
+  configs, macOS reads that entry with `/usr/bin/security` (result source
+  `keychain:netlify-cli`); failures return no token. Other platforms can pass
+  `readKeychainToken`. Set `NAX_NETLIFY_KEYCHAIN_DISABLED=1` to skip the lookup.
 - Added optional `baseSha` to normalized sessions: the commit the session's
   diff was made against.
 - Added optional `onSubmitCheckpoint`: before every runner or session create

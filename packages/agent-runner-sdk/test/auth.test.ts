@@ -572,3 +572,112 @@ test('preflight preserves tolerant user lookup and guarded payload behavior', as
     'https://api.example.test/api/v1/sites/site%2Fencoded',
   )
 })
+
+function writeTokenlessConfig(filePath: string, userId = 'user-1'): void {
+  mkdirSync(join(filePath, '..'), { recursive: true })
+  writeFileSync(filePath, JSON.stringify({
+    userId,
+    users: {
+      [userId]: {
+        // netlify-cli >= 23 moves auth.token to the OS keychain.
+        auth: { github: {} },
+      },
+    },
+  }))
+}
+
+test('CLI token discovery falls back to the keychain entry for the config user', () => {
+  const home = tempRoot('nax-sdk-keychain-')
+  writeTokenlessConfig(
+    join(home, 'Library', 'Preferences', 'netlify', 'config.json'),
+    'user-42',
+  )
+  const lookups: string[] = []
+  const readKeychainToken = (userId: string) => {
+    lookups.push(userId)
+    return 'from-keychain'
+  }
+
+  assert.deepEqual(
+    readNetlifyCliToken({ env: {}, home, platform: 'darwin', readKeychainToken }),
+    { token: 'from-keychain', source: 'keychain:netlify-cli' },
+  )
+  assert.deepEqual(lookups, ['user-42'])
+  assert.deepEqual(
+    resolveNetlifyToken({ env: {}, home, platform: 'darwin', readKeychainToken }),
+    { token: 'from-keychain', source: 'keychain:netlify-cli' },
+  )
+})
+
+test('CLI token discovery prefers env and plaintext config over the keychain', () => {
+  const home = tempRoot('nax-sdk-keychain-order-')
+  writeConfig(join(home, 'Library', 'Preferences', 'netlify', 'config.json'), 'from-config')
+  const readKeychainToken = () => {
+    throw new Error('keychain must not be read when a token is already known')
+  }
+
+  assert.equal(
+    readNetlifyCliToken({ env: {}, home, platform: 'darwin', readKeychainToken }).token,
+    'from-config',
+  )
+  assert.equal(
+    readNetlifyCliToken({
+      env: { NETLIFY_AUTH_TOKEN: 'from-env' },
+      home,
+      platform: 'darwin',
+      readKeychainToken,
+    }).token,
+    'from-env',
+  )
+})
+
+test('CLI keychain lookup is skipped without a user, when disabled, or when empty', () => {
+  const noUserHome = tempRoot('nax-sdk-keychain-nouser-')
+  let calls = 0
+  const readKeychainToken = () => {
+    calls += 1
+    return 'from-keychain'
+  }
+  assert.deepEqual(
+    readNetlifyCliToken({ env: {}, home: noUserHome, platform: 'darwin', readKeychainToken }),
+    { token: '', source: '' },
+  )
+  assert.equal(calls, 0, 'no config user means no keychain account to read')
+
+  const home = tempRoot('nax-sdk-keychain-disabled-')
+  writeTokenlessConfig(join(home, '.netlify', 'config.json'))
+  assert.deepEqual(
+    readNetlifyCliToken({
+      env: { NAX_NETLIFY_KEYCHAIN_DISABLED: '1' },
+      home,
+      platform: 'darwin',
+      readKeychainToken,
+    }),
+    { token: '', source: '' },
+  )
+  assert.equal(calls, 0, 'the opt-out skips the keychain')
+
+  assert.deepEqual(
+    readNetlifyCliToken({ env: {}, home, platform: 'darwin', readKeychainToken: () => '' }),
+    { token: '', source: '' },
+  )
+})
+
+test('CLI keychain lookup has no default reader off macOS', () => {
+  const home = tempRoot('nax-sdk-keychain-linux-')
+  writeTokenlessConfig(join(home, '.netlify', 'config.json'))
+  // No injected reader: linux must not shell out to the macOS security tool.
+  assert.deepEqual(
+    readNetlifyCliToken({ env: {}, home, platform: 'linux' }),
+    { token: '', source: '' },
+  )
+  assert.equal(
+    readNetlifyCliToken({
+      env: {},
+      home,
+      platform: 'linux',
+      readKeychainToken: () => 'from-secret-service',
+    }).token,
+    'from-secret-service',
+  )
+})

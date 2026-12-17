@@ -1,6 +1,7 @@
 const { DEFAULT_FOLLOWUP_AGENTS } = require('../../core/constants')
 const {
   SUPPORTED_AGENT_PROVIDERS,
+  normalizeAgentProvider,
   normalizeProviderEffortMap,
   normalizeProviderModelMap,
   resolveAgentRunConfig,
@@ -18,7 +19,8 @@ class FollowupPlanError extends Error {
 }
 
 function normalizeAgent(agent) {
-  return String(agent || '').trim().toLowerCase()
+  const name = String(agent || '').trim().toLowerCase()
+  return normalizeAgentProvider(name) || name
 }
 
 function normalizeAgents(agents = []) {

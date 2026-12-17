@@ -17,6 +17,8 @@ test('inferAgentFromTitle pulls agent out of standard issue titles', () => {
   assert.equal(inferAgentFromTitle('2026-05-07 Claude Review'), 'claude')
   assert.equal(inferAgentFromTitle('2026-05-07 Gemini Cross Review'), 'gemini')
   assert.equal(inferAgentFromTitle('2026-05-07 Codex Review'), 'codex')
+  assert.equal(inferAgentFromTitle('2026-12-14 Antigravity Review'), 'antigravity')
+  assert.equal(inferAgentFromTitle('2026-12-14 Muse Review'), 'muse')
 })
 
 test('inferAgentFromTitle returns null when no known agent is present', () => {

@@ -1904,8 +1904,9 @@ function printFlowPlan({ flow, steps, transport, branch, context, runState = nul
     step.id,
     (lineupsByStep.get(step.id)?.instances || []).map(formatAgentConfigLabel),
   ]))
+  const chipWidth = (label) => label.length + 4
   const chipsWidth = (labels) =>
-    labels.reduce((sum, label) => sum + label.length + 4, 0) + Math.max(0, labels.length - 1)
+    labels.reduce((sum, label) => sum + chipWidth(label), 0) + Math.max(0, labels.length - 1)
   const naturalStepInner = Math.max(
     ...headings.map((h, i) => h.length + actionLabels[i].length + 2),
     ...descriptions.map((d) => d.length),
@@ -1925,20 +1926,34 @@ function printFlowPlan({ flow, steps, transport, branch, context, runState = nul
       savedStep,
       projectRoot: runState?.projectRoot || process.cwd(),
     })
-    const chips = makeHorizontalBoxes(
-      (agentLabelsByStep.get(step.id) || []).map((label, agentIndex) => {
-        const instance = lineupsByStep.get(step.id)?.instances[agentIndex]
-        const color = resumeStatusColor(savedAgentStatus(savedStep, instance?.id || instance?.agent))
-        return {
-          content: color ? colorText(label, color) : label,
-          borderStyle: 'rounded',
-          borderColor: color || undefined,
-          paddingLeft: 1,
-          paddingRight: 1,
-        }
-      }),
-      { gap: 1 },
-    )
+    const labels = agentLabelsByStep.get(step.id) || []
+    /** @type {import('@davidwells/box-logger/box').BoxApi[]} */
+    const chipBoxes = labels.map((label, agentIndex) => {
+      const instance = lineupsByStep.get(step.id)?.instances[agentIndex]
+      const color = resumeStatusColor(savedAgentStatus(savedStep, instance?.id || instance?.agent))
+      return {
+        content: color ? colorText(label, color) : label,
+        borderStyle: 'rounded',
+        borderColor: color || undefined,
+        paddingLeft: 1,
+        paddingRight: 1,
+      }
+    })
+    // Start a new chip row whenever the next chip would overflow the step box, so chips never split.
+    /** @type {Array<typeof chipBoxes>} */
+    const chipRows = []
+    let rowWidth = 0
+    labels.forEach((label, agentIndex) => {
+      const width = chipWidth(label)
+      if (chipRows.length === 0 || rowWidth + 1 + width > targetStepInner) {
+        chipRows.push([])
+        rowWidth = width
+      } else {
+        rowWidth += 1 + width
+      }
+      chipRows[chipRows.length - 1].push(chipBoxes[agentIndex])
+    })
+    const chips = chipRows.map((row) => makeHorizontalBoxes(row, { gap: 1 })).join('\n')
     const lines = [
       wrappedDescriptions[i],
       chips,
@@ -2315,7 +2330,7 @@ function printInteractiveIntroBox() {
       right: terminalTrafficLights(),
     },
     content: {
-      left: "Run a single agent or orchestrate a multi-step agentic workflow using\nthe world's leading AI coding tools: Claude Code, Codex, and Gemini",
+      left: "Run a single agent or orchestrate a multi-step agentic workflow using\nthe world's leading AI coding tools: Claude Code, Codex, and Antigravity",
       paddingLeft: 2,
       paddingRight: 2,
       paddingTop: 0,

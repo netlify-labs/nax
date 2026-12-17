@@ -1,6 +1,6 @@
 # Do Next Flow
 
-Ask Claude, Gemini, and Codex what to work on next, then synthesize their recommendations into one concrete next task.
+Ask Claude, Antigravity, and Codex what to work on next, then synthesize their recommendations into one concrete next task.
 
 Use this when you're staring at a repo and don't know what move actually matters most.
 
@@ -21,7 +21,7 @@ flowchart TD
 
     subgraph Propose[1. Propose Next Task]
         P1[Claude recommends next task]
-        P2[Gemini recommends next task]
+        P2[Antigravity recommends next task]
         P3[Codex recommends next task]
     end
 
@@ -33,7 +33,7 @@ flowchart TD
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `propose` | claude, gemini, codex | Each agent independently studies the repo and recommends the single most logical next development task. |
+| 1 | `propose` | claude, antigravity, codex | Each agent independently studies the repo and recommends the single most logical next development task. |
 | 2 | `synthesize` | codex | Single agent reconciles the three recommendations into one concrete next task. |
 
 ## Run

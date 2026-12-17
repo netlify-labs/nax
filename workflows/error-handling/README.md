@@ -8,7 +8,7 @@ Use this when an app has brittle failure behavior, vague errors, missing boundar
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `audit` | claude, gemini, codex | Each agent inspects failure paths, retries, logs, and user errors. |
+| 1 | `audit` | claude, antigravity, codex | Each agent inspects failure paths, retries, logs, and user errors. |
 | 2 | `synthesize` | codex | Selects safe, high-value fixes. |
 | 3 | `implement` | codex | Applies focused improvements and tests them where practical. |
 

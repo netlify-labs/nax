@@ -249,7 +249,7 @@ test('prepareLocalPromptDelivery leaves unsafe fan-in delivery to the SDK', () =
   const projectRoot = tmpRoot()
   const sourceRuns = [
     { agent: 'codex', runnerId: 'r1', sourceStep: 'review', resultText: `Codex full prose ${'A'.repeat(9000)} codex-tail` },
-    { agent: 'gemini', runnerId: 'r2', sourceStep: 'review', resultText: `Gemini full prose ${'B'.repeat(9000)} gemini-tail` },
+    { agent: 'antigravity', runnerId: 'r2', sourceStep: 'review', resultText: `Antigravity full prose ${'B'.repeat(9000)} gemini-tail` },
   ]
   const runState = { runId: 'run-blob', projectRoot }
   const stepState = { id: 'synthesize' }
@@ -837,7 +837,7 @@ test('formatCompactLocalRunResults truncates prior local outputs for retry promp
 test('formatCompactLocalRunResults does not run a second whole-section compaction pass', () => {
   const formatted = formatCompactLocalRunResults([
     { agent: 'claude', sourceStep: 'review', resultText: `Claude ${'A'.repeat(3000)} tail` },
-    { agent: 'gemini', sourceStep: 'review', resultText: `Gemini ${'B'.repeat(3000)} tail` },
+    { agent: 'antigravity', sourceStep: 'review', resultText: `Antigravity ${'B'.repeat(3000)} tail` },
     { agent: 'codex', sourceStep: 'review', resultText: `Codex ${'C'.repeat(3000)} tail` },
   ], {
     perRunLimit: 900,
@@ -923,7 +923,7 @@ test('TTY progress rows show a green complete status', () => {
 
 test('TTY progress rows show compact current task details while running', () => {
   const line = formatTtyProgressRow({
-    agent: 'gemini',
+    agent: 'antigravity',
     status: 'running',
     emoji: '🎨',
     phrase: 'is painting a masterpiece...',
@@ -934,7 +934,7 @@ test('TTY progress rows show compact current task details while running', () => 
     orchestrator: 'Netlify Agent runner',
   })
 
-  assert.match(line, /^◐ Gemini · 🎨 Netlify Agent runner is painting a masterpiece\.\.\. - "reading file /)
+  assert.match(line, /^◐ Antigravity · 🎨 Netlify Agent runner is painting a masterpiece\.\.\. - "reading file /)
   assert.match(line, /…"$/)
   assert.ok(line.length < 180)
 })
@@ -996,7 +996,7 @@ test('GitHub completed status comments mark progress rows complete', () => {
   const run = {
     issueNumber: 24,
     commentUrl: '',
-    agent: 'gemini',
+    agent: 'antigravity',
     status: 'submitted',
   }
   const update = applyGithubStatusCommentToRun({
@@ -1164,7 +1164,7 @@ test('TTY progress reporter clears the Agent Runner use case tip after all runs 
     const reporter = makeStepProgressReporter({
       stepTitle: 'Cross Review',
       total: 2,
-      agents: ['claude', 'gemini'],
+      agents: ['claude', 'antigravity'],
     })
     reporter.updateRun({
       run: {
@@ -1178,7 +1178,7 @@ test('TTY progress reporter clears the Agent Runner use case tip after all runs 
     })
     reporter.updateRun({
       run: {
-        agent: 'gemini',
+        agent: 'antigravity',
         status: 'completed',
         links: { sessionUrl: 'https://app.netlify.com/projects/site/agent-runs/runner-2?session=session-2' },
       },
@@ -1201,7 +1201,7 @@ test('TTY progress reporter clears the Agent Runner use case tip after all runs 
   assert.match(writes.join(''), /While agent runners are doing their magic/)
   assert.match(finalProgress, /Waiting for Cross Review: 2\/2 complete/)
   assert.match(finalProgress, /✓ Claude/)
-  assert.match(finalProgress, /✓ Gemini/)
+  assert.match(finalProgress, /✓ Antigravity/)
   assert.doesNotMatch(finalProgress, /While agent runners are doing their magic/)
   assert.doesNotMatch(finalProgress, /Use Agent Runs for/)
 })
@@ -1474,7 +1474,7 @@ test('submitted local run boxes keep non-TTY run links on one line', () => {
       prompt: { title: 'Cross Review' },
       runs: [
         {
-          agent: 'gemini',
+          agent: 'antigravity',
           runnerId: '6a212d2178e44c51e0ec5cc9',
           sessionId: '6a21320a88a8244624caad44',
           status: 'submitted',
@@ -1590,7 +1590,7 @@ test('non-TTY progress reporter aligns agent and state columns', () => {
     const reporter = makeStepProgressReporter({
       stepTitle: 'Review',
       total: 3,
-      agents: ['claude', 'gemini', 'codex'],
+      agents: ['claude', 'antigravity', 'codex'],
     })
     reporter.updateRun({
       run: { agent: 'claude', runnerId: '6a0e1befb595e97af9a2c165' },
@@ -1598,9 +1598,9 @@ test('non-TTY progress reporter aligns agent and state columns', () => {
       message: 'claude 6a0e1befb595e97af9a2c165: running',
     })
     reporter.updateRun({
-      run: { agent: 'gemini', runnerId: '6a0e1bee848af0ba500f3c89' },
+      run: { agent: 'antigravity', runnerId: '6a0e1bee848af0ba500f3c89' },
       state: 'running',
-      message: 'gemini 6a0e1bee848af0ba500f3c89: running',
+      message: 'antigravity 6a0e1bee848af0ba500f3c89: running',
     })
     reporter.updateRun({
       run: { agent: 'codex', runnerId: '6a0e1bf1c1a717707743f5c5' },
@@ -1622,10 +1622,10 @@ test('non-TTY progress reporter aligns agent and state columns', () => {
   }
 
   assert.deepEqual(lines, [
-    'claude 6a0e1befb595e97af9a2c165: running (check #1)',
-    'gemini 6a0e1bee848af0ba500f3c89: running (check #1)',
-    'codex  6a0e1bf1c1a717707743f5c5: running (check #1)',
-    'codex  6a0e1bf1c1a717707743f5c5: done    (check #2)',
+    'claude      6a0e1befb595e97af9a2c165: running (check #1)',
+    'antigravity 6a0e1bee848af0ba500f3c89: running (check #1)',
+    'codex       6a0e1bf1c1a717707743f5c5: running (check #1)',
+    'codex       6a0e1bf1c1a717707743f5c5: done    (check #2)',
   ])
 })
 
@@ -1686,7 +1686,7 @@ test('agentStepCompletionSummary formats aligned duration and usage rows', () =>
         },
       },
       {
-        agent: 'gemini',
+        agent: 'antigravity',
         status: 'completed',
         usage: { totalCreditsCost: 117.28, stepsCount: 40, totalTokens: 1363374 },
         rawResult: {
@@ -1712,10 +1712,10 @@ test('agentStepCompletionSummary formats aligned duration and usage rows', () =>
 
   assert.equal(summary, [
     'Review: 3/3 complete - 12min 30s',
-    'Claude:  complete  7min 46s    46.66 credits  14 steps  1,014,414 tokens',
-    'Gemini:  complete  12min 17s  117.28 credits  40 steps  1,363,374 tokens',
-    'Codex:   complete  12min 20s  120.52 credits  40 steps    501,436 tokens',
-    'Total:   284.46 credits  94 steps  2,879,224 tokens',
+    'Claude:       complete  7min 46s    46.66 credits  14 steps  1,014,414 tokens',
+    'Antigravity:  complete  12min 17s  117.28 credits  40 steps  1,363,374 tokens',
+    'Codex:        complete  12min 20s  120.52 credits  40 steps    501,436 tokens',
+    'Total:        284.46 credits  94 steps  2,879,224 tokens',
   ].join('\n'))
 })
 
@@ -2108,7 +2108,7 @@ test('localRetryCandidates finds failed local runs by step and agent', () => {
         id: 'react',
         runs: [
           { agent: 'claude', runnerId: 'runner-2', status: 'failed', resultText: 'argument list too long' },
-          { agent: 'gemini', runnerId: 'runner-3', status: 'completed', resultText: 'done' },
+          { agent: 'antigravity', runnerId: 'runner-3', status: 'completed', resultText: 'done' },
         ],
       },
     ],
@@ -2158,16 +2158,16 @@ test('completeLocalStep saves workflow state as each local agent finishes', asyn
     id: 'review',
     title: 'Review',
     waitFor: WAIT_FOR_AGENT_RESULTS,
-    agents: ['codex', 'gemini'],
+    agents: ['codex', 'antigravity'],
   }
   const stepState = {
     id: 'review',
     title: 'Review',
     status: 'running',
-    agents: ['codex', 'gemini'],
+    agents: ['codex', 'antigravity'],
     runs: [
       { agent: 'codex', runnerId: 'runner-codex', status: 'submitted', resultText: '' },
-      { agent: 'gemini', runnerId: 'runner-gemini', status: 'submitted', resultText: '' },
+      { agent: 'antigravity', runnerId: 'runner-gemini', status: 'submitted', resultText: '' },
     ],
   }
   runState.steps.push(stepState)
@@ -2193,16 +2193,16 @@ test('completeLocalStep saves workflow state as each local agent finishes', asyn
         savedAfterFirstCompletion.steps[0].runs.map((run) => [run.agent, run.status, run.sessionId || '']),
         [
           ['codex', 'completed', 'session-codex'],
-          ['gemini', 'submitted', ''],
+          ['antigravity', 'submitted', ''],
         ],
       )
 
       onTerminalRun({
-        agent: 'gemini',
+        agent: 'antigravity',
         runnerId: 'runner-gemini',
         sessionId: 'session-gemini',
         status: 'completed',
-        resultText: 'gemini done',
+        resultText: 'antigravity done',
       })
       return stepState.runs
     },
@@ -2212,7 +2212,7 @@ test('completeLocalStep saves workflow state as each local agent finishes', asyn
   assert.equal(saved.steps[0].status, 'completed')
   assert.deepEqual(saved.steps[0].runs.map((run) => [run.agent, run.status]), [
     ['codex', 'completed'],
-    ['gemini', 'completed'],
+    ['antigravity', 'completed'],
   ])
 })
 
@@ -2257,7 +2257,7 @@ test('findGithubRunnerFailures extracts failed Netlify status comments', () => {
     },
     {
       issueNumber: 92,
-      issueTitle: '2026-05-14 Gemini Generate Ideas',
+      issueTitle: '2026-05-14 Antigravity Generate Ideas',
       issueUrl: 'https://github.com/example/repo/issues/92',
       comments: [
         {
@@ -2397,7 +2397,7 @@ test('githubStepStatus derives completion from completed runs even when saved st
     status: 'running',
     runs: [
       { agent: 'claude', status: 'completed', resultText: 'claude result' },
-      { agent: 'gemini', status: 'completed', resultText: 'gemini result' },
+      { agent: 'antigravity', status: 'completed', resultText: 'antigravity result' },
       { agent: 'codex', status: 'completed', resultText: 'codex result' },
     ],
   }), 'completed')
@@ -2419,7 +2419,7 @@ test('resumeStepDecorations marks completed, resume, and pending steps for resum
           status: 'running',
           runs: [
             { status: 'completed', resultText: 'claude' },
-            { status: 'completed', resultText: 'gemini' },
+            { status: 'completed', resultText: 'antigravity' },
             { status: 'completed', resultText: 'codex' },
           ],
         },
@@ -2441,13 +2441,13 @@ test('savedAgentStatus drives resume model chip success and error colors', () =>
     status: 'running',
     runs: [
       { agent: 'claude', status: 'completed' },
-      { agent: 'gemini', status: 'failed' },
+      { agent: 'antigravity', status: 'failed' },
       { agent: 'codex', status: 'timeout' },
     ],
   }
 
   assert.equal(resumeStatusColor(savedAgentStatus(savedStep, 'claude')), '#22c55e')
-  assert.equal(resumeStatusColor(savedAgentStatus(savedStep, 'gemini')), '#ef4444')
+  assert.equal(resumeStatusColor(savedAgentStatus(savedStep, 'antigravity')), '#ef4444')
   assert.equal(resumeStatusColor(savedAgentStatus(savedStep, 'codex')), '#ef4444')
   assert.equal(resumeStatusColor(savedAgentStatus(savedStep, 'unknown')), '')
   assert.equal(resumeStatusColor(savedAgentStatus({ status: 'completed', runs: [] }, 'claude')), '#22c55e')
@@ -2724,11 +2724,11 @@ test('waitForGithubStep waits for remaining runs after one agent fails', async (
     if (issueNumber === 24) {
       return {
         number: 24,
-        title: '2026-06-03 Gemini Generate Ideas',
+        title: '2026-06-03 Antigravity Generate Ideas',
         url: 'https://x/issues/24',
         comments: [
-          { url: geminiPromptUrl, body: '@netlify gemini react\n<!-- netlify-workflow-prompt:react:gemini:2026-06-03 -->' },
-          ...(calls > 1 ? [{ url: geminiResultUrl, body: 'gemini done\n<!-- netlify-agent-run-result:runner-24:session-24 -->' }] : []),
+          { url: geminiPromptUrl, body: '@netlify antigravity react\n<!-- netlify-workflow-prompt:react:antigravity:2026-06-03 -->' },
+          ...(calls > 1 ? [{ url: geminiResultUrl, body: 'antigravity done\n<!-- netlify-agent-run-result:runner-24:session-24 -->' }] : []),
         ],
       }
     }
@@ -2744,7 +2744,7 @@ test('waitForGithubStep waits for remaining runs after one agent fails', async (
   }
   const runs = [
     { issueNumber: 23, commentUrl: claudePromptUrl, agent: 'claude' },
-    { issueNumber: 24, commentUrl: geminiPromptUrl, agent: 'gemini' },
+    { issueNumber: 24, commentUrl: geminiPromptUrl, agent: 'antigravity' },
     { issueNumber: 25, commentUrl: codexPromptUrl, agent: 'codex' },
   ]
   const terminalResults = []
@@ -2754,7 +2754,7 @@ test('waitForGithubStep waits for remaining runs after one agent fails', async (
       repo: 'example/repo',
       issueNumbers: [23, 24, 25],
       runs,
-      step: { id: 'react', title: 'React To Scores', agents: ['claude', 'gemini', 'codex'] },
+      step: { id: 'react', title: 'React To Scores', agents: ['claude', 'antigravity', 'codex'] },
       timeoutMinutes: 1,
       pollMs: 1,
       loader: ({ issueNumber }) => {
@@ -2770,9 +2770,9 @@ test('waitForGithubStep waits for remaining runs after one agent fails', async (
 
   assert.equal(calls, 2)
   assert.deepEqual(terminalResults.map((event) => `${event.run.agent}:${event.status}`).sort(), [
+    'antigravity:completed',
     'claude:failed',
     'codex:completed',
-    'gemini:completed',
   ])
 })
 
@@ -2790,7 +2790,7 @@ test('waitForGithubStep reports already saved failed runs after remaining runs c
       status: 'failed',
       resultText: 'fork/exec /opt/build-bin/agent-runner: argument list too long',
     },
-    { issueNumber: 24, commentUrl: geminiPromptUrl, agent: 'gemini' },
+    { issueNumber: 24, commentUrl: geminiPromptUrl, agent: 'antigravity' },
     { issueNumber: 25, commentUrl: codexPromptUrl, agent: 'codex' },
   ]
 
@@ -2799,7 +2799,7 @@ test('waitForGithubStep reports already saved failed runs after remaining runs c
       repo: 'example/repo',
       issueNumbers: [23, 24, 25],
       runs,
-      step: { id: 'react', title: 'React To Scores', agents: ['claude', 'gemini', 'codex'] },
+      step: { id: 'react', title: 'React To Scores', agents: ['claude', 'antigravity', 'codex'] },
       timeoutMinutes: 1,
       pollMs: 1,
       loader: ({ issueNumber }) => {
@@ -2814,11 +2814,11 @@ test('waitForGithubStep reports already saved failed runs after remaining runs c
         if (issueNumber === 24) {
           return {
             number: 24,
-            title: '2026-06-03 Gemini Generate Ideas',
+            title: '2026-06-03 Antigravity Generate Ideas',
             url: 'https://x/issues/24',
             comments: [
-              { url: geminiPromptUrl, body: '@netlify gemini react\n<!-- netlify-workflow-prompt:react:gemini:2026-06-03 -->' },
-              { url: geminiResultUrl, body: 'gemini done\n<!-- netlify-agent-run-result:runner-24:session-24 -->' },
+              { url: geminiPromptUrl, body: '@netlify antigravity react\n<!-- netlify-workflow-prompt:react:antigravity:2026-06-03 -->' },
+              { url: geminiResultUrl, body: 'antigravity done\n<!-- netlify-agent-run-result:runner-24:session-24 -->' },
             ],
           }
         }
@@ -2917,18 +2917,18 @@ test('waitForGithubStep surfaces failed GitHub Actions runs before status commen
 
 test('withSelectedAgents filters each workflow step, retaining inheritance-only follow-ups', () => {
   const flow = {
-    defaults: { agents: ['claude', 'gemini', 'codex'] },
+    defaults: { agents: ['claude', 'antigravity', 'codex'] },
     steps: [
-      { id: 'review', agents: ['claude', 'gemini', 'codex'] },
+      { id: 'review', agents: ['claude', 'antigravity', 'codex'] },
       { id: 'synthesize', agents: ['codex'] },
       { id: 'cross-review', agents: [], submit: 'follow-up', input: [{ step: 'review', results: 'all' }] },
     ],
   }
 
-  assert.deepEqual(flowAgents(flow), ['claude', 'gemini', 'codex'])
+  assert.deepEqual(flowAgents(flow), ['claude', 'antigravity', 'codex'])
 
-  const filtered = withSelectedAgents(flow, ['claude', 'gemini'])
-  assert.deepEqual(filtered.steps[0].agents, ['claude', 'gemini'])
+  const filtered = withSelectedAgents(flow, ['claude', 'antigravity'])
+  assert.deepEqual(filtered.steps[0].agents, ['claude', 'antigravity'])
   assert.deepEqual(filtered.steps[1].agents, [])
   assert.deepEqual(runnableSteps(filtered, {}).map((step) => step.id), ['review', 'cross-review'])
 })
@@ -2936,23 +2936,23 @@ test('withSelectedAgents filters each workflow step, retaining inheritance-only 
 test('withSelectedStepAgents applies step-specific agent overrides', () => {
   const flow = {
     id: 'review',
-    defaults: { agents: ['claude', 'gemini', 'codex'] },
+    defaults: { agents: ['claude', 'antigravity', 'codex'] },
     steps: [
-      { id: 'review', agents: ['claude', 'gemini', 'codex'] },
+      { id: 'review', agents: ['claude', 'antigravity', 'codex'] },
       { id: 'summarize', agents: ['codex'] },
     ],
   }
 
   const configured = withSelectedStepAgents(flow, {
     agents: 'claude',
-    stepAgents: ['review=gemini,codex', 'summarize='],
+    stepAgents: ['review=antigravity,codex', 'summarize='],
   })
 
   assert.deepEqual(configured.stepAgents, {
-    review: ['gemini', 'codex'],
+    review: ['antigravity', 'codex'],
     summarize: [],
   })
-  assert.deepEqual(configured.flow.steps[0].agents, ['gemini', 'codex'])
+  assert.deepEqual(configured.flow.steps[0].agents, ['antigravity', 'codex'])
   assert.deepEqual(configured.flow.steps[1].agents, [])
   assert.deepEqual(runnableSteps(configured.flow, {}).map((step) => step.id), ['review'])
 })
@@ -3006,7 +3006,7 @@ test('formatFlowList renders workflows as stacked boxes', () => {
       source: 'bundled',
       sourceLabel: 'bundled',
       dir: path.join('/repo', 'flows', 'review'),
-      steps: [{ agents: ['claude', 'gemini', 'codex'] }],
+      steps: [{ agents: ['claude', 'antigravity', 'codex'] }],
     },
   ], { columns: 84, baseDir: '/repo' }))
 
@@ -3038,7 +3038,7 @@ test('formatFlowList verbose output includes workflow metadata', () => {
       sourceLabel: 'bundled',
       dir: path.join('/repo', 'flows', 'review'),
       steps: [
-        { agents: ['claude', 'gemini', 'codex'] },
+        { agents: ['claude', 'antigravity', 'codex'] },
         { agents: ['codex'] },
       ],
     },
@@ -3046,9 +3046,9 @@ test('formatFlowList verbose output includes workflow metadata', () => {
 
   assert.match(output, /Location:\s+\.\/flows\/review/)
   assert.match(output, /Steps:\s+2/)
-  assert.match(output, /Agents:\s+Claude, Gemini, Codex/)
+  assert.match(output, /Agents:\s+Claude, Antigravity, Codex/)
   assert.match(output, /agents\.\s+│\n│\s+│\n│\s+Steps:/)
-  assert.match(output, /Steps:\s+2\s+│\n│\s+Agents:\s+Claude, Gemini, Codex\s+│\n│\s+Location:/)
+  assert.match(output, /Steps:\s+2\s+│\n│\s+Agents:\s+Claude, Antigravity, Codex\s+│\n│\s+Location:/)
 })
 
 test('formatFlowList verbose output keeps external workflow directories absolute', () => {

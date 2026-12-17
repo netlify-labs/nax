@@ -1,6 +1,6 @@
 const { spawnSync } = require('child_process')
 
-const TITLE_PATTERN = /^(\d{4}-\d{2}-\d{2})\s+(Claude|Gemini|Codex|OpenCode)\s+(.+)$/i
+const TITLE_PATTERN = /^(\d{4}-\d{2}-\d{2})\s+(Claude|Antigravity|Gemini|Codex|OpenCode|Muse)\s+(.+)$/i
 
 /**
  * GitHub issue row used for workflow grouping.

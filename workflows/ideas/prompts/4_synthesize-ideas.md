@@ -51,7 +51,7 @@ Use these categories:
 8. Account for known model tendencies without overfitting:
    - Claude may under-rate bold ideas out of caution.
    - Codex may over-rate implementation-heavy ideas.
-   - Gemini may over-emphasize breadth.
+   - Antigravity may over-emphasize breadth.
 9. Prefer ideas that are useful, pragmatic, and accretive over ideas that are only clever.
 10. **Verify code claims before recommending action.** For every consensus winner that names specific files, functions, or behaviors in this repository, flag it for verification. Models sometimes confidently agree on an idea whose factual grounding has not been checked. Add `requires_verification` for those entries.
 11. **Devil's Advocate pass on every consensus winner.** Even ideas every reviewer scored highly can share hidden flaws. For each consensus winner, articulate the single strongest objection — the real killer argument — and the most likely failure mode after implementation. If no serious objection survives, say so and explain why you are confident rather than rubber-stamping.
@@ -88,7 +88,7 @@ Then write `## Structured Synthesis` as a fenced JSON block:
   ],
   "contested_ideas": [
     {
-      "idea_id_or_title": "GEMINI-2",
+      "idea_id_or_title": "ANTIGRAVITY-2",
       "why_contested": "The disagreement signal",
       "strongest_case_for": "Best argument in favor",
       "strongest_case_against": "Best argument against",

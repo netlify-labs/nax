@@ -56,5 +56,5 @@ test('multi-instance fixtures + goldens are coherent', () => {
   assert.ok(ids.has('claude:claude-opus-5:auto'), 'bake-off present')
   assert.ok(ids.has('claude:claude-opus-5:low'), 'sweep present')
   assert.ok(ids.has('claude:auto:auto'), 'flagship council (bare=Auto) present')
-  assert.ok(ids.has('gemini:gemini-3.1-pro-preview:auto'), 'latest→default present')
+  assert.ok(ids.has('antigravity:gemini-4-argon:auto'), 'latest→default present')
 })

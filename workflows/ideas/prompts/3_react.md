@@ -74,7 +74,7 @@ Write `## Structured Reactions` as a fenced JSON block:
   ],
   "steelman": [
     {
-      "idea_id": "GEMINI-1",
+      "idea_id": "ANTIGRAVITY-1",
       "why_brilliant": "The non-obvious insight the idea captures",
       "best_implementation_path": "How to build it for maximum value, more specific than the originator proposed",
       "second_order_benefits": "Positive knock-on effects the originator did not articulate",
@@ -91,7 +91,7 @@ Write `## Structured Reactions` as a fenced JSON block:
   ],
   "revised_top_ideas": [
     {
-      "idea_id": "GEMINI-1",
+      "idea_id": "ANTIGRAVITY-1",
       "reason": "Why this belongs near the top now"
     }
   ],

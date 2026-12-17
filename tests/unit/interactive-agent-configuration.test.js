@@ -57,7 +57,7 @@ test('interactive Add-instance repeats a provider with flagship model and highes
   const harness = promptHarness([
     true,
     'claude',
-    'claude-fable-5',
+    'claude-opus-5-5',
     'high',
     false,
   ])
@@ -66,11 +66,11 @@ test('interactive Add-instance repeats a provider with flagship model and highes
     agents: ['claude', 'codex'],
   })
 
-  assert.deepEqual(result, [{ agent: 'claude', model: 'claude-fable-5', effort: 'high' }])
+  assert.deepEqual(result, [{ agent: 'claude', model: 'claude-opus-5-5', effort: 'high' }])
   const providerPrompt = harness.calls.find((call) => call.input.message === 'Choose provider for the additional instance')
   assert.equal(providerPrompt.input.initialValue, 'claude')
   const modelPrompt = harness.calls.find((call) => call.input.message === 'Claude model')
-  assert.equal(modelPrompt.input.initialValue, 'claude-fable-5')
+  assert.equal(modelPrompt.input.initialValue, 'claude-opus-5-5')
   const effortPrompt = harness.calls.find((call) => call.input.message === 'Claude reasoning effort')
   assert.equal(effortPrompt.input.initialValue, 'high')
 })
@@ -113,7 +113,7 @@ test('interactive configuration preserves provider choices and submits Max throu
     true,
     'claude-opus-4-8',
     'high',
-    'z-ai/glm-5.2',
+    'deepseek/deepseek-v4-pro',
     'max',
   ])
   const result = await configureAgentsInteractively({
@@ -126,7 +126,7 @@ test('interactive configuration preserves provider choices and submits Max throu
   assert.deepEqual(result, {
     models: {
       claude: 'claude-opus-4-8',
-      opencode: 'z-ai/glm-5.2',
+      opencode: 'deepseek/deepseek-v4-pro',
     },
     efforts: {
       claude: 'high',
@@ -233,26 +233,26 @@ test('interactive configuration preserves unknown inherited IDs and exposes canc
 })
 
 test('single-agent config defaults to the best model and its highest effort', async () => {
-  const harness = promptHarness(['claude-fable-5', 'high'])
+  const harness = promptHarness(['claude-opus-5-5', 'high'])
   const result = await chooseSingleAgentConfigInteractively({ clack: harness.clack, agent: 'claude' })
 
   assert.deepEqual(result, {
-    models: { claude: 'claude-fable-5' },
+    models: { claude: 'claude-opus-5-5' },
     efforts: { claude: 'high' },
   })
   assert.deepEqual(harness.calls.map((call) => call.kind), ['select', 'select'])
   const modelPrompt = harness.calls.find((call) => call.input.message === 'Claude model')
-  assert.equal(modelPrompt.input.initialValue, 'claude-fable-5')
+  assert.equal(modelPrompt.input.initialValue, 'claude-opus-5-5')
   const effortPrompt = harness.calls.find((call) => call.input.message === 'Claude reasoning effort')
   assert.equal(effortPrompt.input.initialValue, 'high')
 })
 
 test('single-agent config defaults OpenCode to Max and submits xhigh through the resolver', async () => {
-  const harness = promptHarness(['z-ai/glm-5.2', 'max'])
+  const harness = promptHarness(['deepseek/deepseek-v4-pro', 'max'])
   const result = await chooseSingleAgentConfigInteractively({ clack: harness.clack, agent: 'opencode' })
 
   assert.deepEqual(result, {
-    models: { opencode: 'z-ai/glm-5.2' },
+    models: { opencode: 'deepseek/deepseek-v4-pro' },
     efforts: { opencode: 'max' },
   })
   const modelPrompt = harness.calls.find((call) => call.input.message === 'OpenCode model')

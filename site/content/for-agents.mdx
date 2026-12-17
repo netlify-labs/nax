@@ -7,7 +7,7 @@ import { Callout } from 'nextra/components'
 
 # Agents
 
-This page is for AI coding agents that need to operate `nax` non-interactively. `nax` runs Netlify Agent Runner jobs through Claude, Codex, Gemini, and OpenCode, then records workflow state and artifacts for inspection, handoff, and follow-up runs.
+This page is for AI coding agents that need to operate `nax` non-interactively. `nax` runs Netlify Agent Runner jobs through Claude, Codex, Antigravity, OpenCode, and Muse, then records workflow state and artifacts for inspection, handoff, and follow-up runs.
 
 <Callout type="warning">
   Agent Runner jobs can spend Netlify resources and can create GitHub issues, comments, or workflow runs. Use `--dry --force` first unless the user explicitly asked for a real run.
@@ -71,7 +71,7 @@ Use the provider for the current harness:
 ```sh
 nax admin skills install --project-root "$PROJECT_ROOT" --provider claude --skill nax-workflows
 nax admin skills install --project-root "$PROJECT_ROOT" --provider cursor --skill nax-workflows
-nax admin skills install --project-root "$PROJECT_ROOT" --provider gemini --skill nax-workflows
+nax admin skills install --project-root "$PROJECT_ROOT" --provider antigravity --skill nax-workflows
 ```
 
 When maintaining a repo for multiple local agents:
@@ -145,7 +145,7 @@ Use another supported agent provider when appropriate:
 
 ```sh
 nax run agent claude --prompt "Propose a minimal fix for the failing tests." --transport netlify-api --force
-nax run agent gemini --prompt "Check the docs for broken links and stale setup steps." --transport netlify-api --force
+nax run agent antigravity --prompt "Check the docs for broken links and stale setup steps." --transport netlify-api --force
 ```
 
 Pin a real model and effort when the task requires it:
@@ -237,16 +237,16 @@ nax run review --agents \
   --transport netlify-api --force
 
 # Bare council; model and effort stay omitted.
-nax run review --agents claude,gemini,codex --force
+nax run review --agents claude,antigravity,codex --force
 
 # OpenCode uses provider-scoped model IDs; Max maps to xhigh on the wire.
 nax run review --agents \
-  opencode:z-ai/glm-5.2:max,opencode:moonshotai/kimi-k3:high \
+  opencode:deepseek/deepseek-v4-pro:max,opencode:moonshotai/kimi-k3:high \
   --transport netlify-api --force
 ```
 
 OpenCode model IDs are provider-scoped (for example `moonshotai/kimi-k3`,
-`z-ai/glm-5.2`, `deepseek/deepseek-v4-pro`) and some expose only High/Max, where
+`deepseek/deepseek-v4-pro`, `deepseek/deepseek-v4-pro`) and some expose only High/Max, where
 Max is sent as `xhigh`. See the [model and effort catalog](/reference/workflow-files#current-model-and-effort-catalog)
 for every provider's IDs and efforts, or query `context_get` for the live list.
 

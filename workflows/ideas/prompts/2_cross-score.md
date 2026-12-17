@@ -96,7 +96,7 @@ Then write `## Structured Scores` as a fenced JSON block:
 ```json
 [
   {
-    "target_agent": "claude|gemini|codex|unknown",
+    "target_agent": "claude|antigravity|codex|unknown",
     "target_idea_id": "CLAUDE-1",
     "score": 850,
     "subscores": {

@@ -1,7 +1,7 @@
 const { makeBox } = require('@davidwells/box-logger')
 const { Command, Option } = require('commander')
 const { DEFAULT_AGENT_CSV, DEFAULT_AGENT_PROVIDERS } = require('../../core/constants')
-const { SUPPORTED_AGENT_PROVIDERS } = require('../../core/agents/configuration')
+const { SUPPORTED_AGENT_PROVIDERS, normalizeAgentProvider } = require('../../core/agents/configuration')
 const { terminalTrafficLights } = require('../display/terminal')
 
 const TEAL_COLOR = '#0d9488'
@@ -304,8 +304,9 @@ function editDistance(left, right) {
  * @returns {string}
  */
 function validateAgentName(agent) {
+  const provider = normalizeAgentProvider(agent)
+  if (provider) return provider
   const normalized = String(agent || '').trim().toLowerCase()
-  if (SUPPORTED_AGENT_PROVIDERS.includes(/** @type {import('../../core/agents/configuration').AgentProvider} */ (normalized))) return normalized
   const suggested = SUPPORTED_AGENT_PROVIDERS
     .map((candidate) => ({ candidate, distance: editDistance(normalized, candidate) }))
     .sort((left, right) => left.distance - right.distance)[0]
@@ -416,7 +417,7 @@ function buildNaxProgram({
     content: [
       'NAX runs repeatable multi-step agent workflows for Netlify Agent Runners.',
       '',
-      'Use Claude, Codex, Gemini, and OpenCode across implementations, reviews, handoffs, and custom flows.',
+      'Use Claude, Codex, Antigravity, OpenCode, and Muse across implementations, reviews, handoffs, and custom flows.',
       '',
       'Docs: https://netlify-agent-executor.netlify.app/',
     ].join('\n'),

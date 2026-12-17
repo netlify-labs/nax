@@ -8,7 +8,7 @@ Use this when a project feels slow, before performance work, or when you need a 
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `audit` | claude, gemini, codex | Each agent inspects code for performance risks and measurement targets. |
+| 1 | `audit` | claude, antigravity, codex | Each agent inspects code for performance risks and measurement targets. |
 | 2 | `synthesize` | codex | Ranks opportunities by impact, confidence, effort, and evidence. |
 
 ## Run

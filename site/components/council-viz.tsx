@@ -15,7 +15,7 @@ type Agent = {
 
 const AGENTS: Agent[] = [
   { key: 'claude', name: 'Claude', color: '#d97757', firstMs: 2600, crossMs: 2000 },
-  { key: 'gemini', name: 'Gemini', color: '#4c8bf5', firstMs: 1500, crossMs: 1200 },
+  { key: 'antigravity', name: 'Antigravity', color: '#4c8bf5', firstMs: 1500, crossMs: 1200 },
   { key: 'codex', name: 'Codex', color: '#10a37f', firstMs: 3200, crossMs: 2400 }
 ]
 
@@ -41,7 +41,7 @@ const PHASES = [
   {
     title: 'Step gate',
     caption:
-      'Gemini finished early, but the run holds at the gate until the slowest agent lands. Every agent’s findings are saved before round 2 starts.'
+      'Antigravity finished early, but the run holds at the gate until the slowest agent lands. Every agent’s findings are saved before round 2 starts.'
   },
   {
     title: 'Cross-review',

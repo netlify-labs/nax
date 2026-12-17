@@ -8,7 +8,7 @@ instruction: please synthesize the multi-agent next-task recommendations into on
 
 You are the final synthesis pass for a multi-agent next-task recommendation workflow.
 
-The **Prior Agent Results** section contains first-round recommendations from Claude, Gemini, and Codex. Your job is to compare those recommendations, resolve disagreements, and choose one single next development task.
+The **Prior Agent Results** section contains first-round recommendations from Claude, Antigravity, and Codex. Your job is to compare those recommendations, resolve disagreements, and choose one single next development task.
 
 ## Goals
 

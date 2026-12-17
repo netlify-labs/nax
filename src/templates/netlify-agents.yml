@@ -19,7 +19,7 @@ on:
         options:
           - codex
           - claude
-          - gemini
+          - antigravity
         default: 'codex'
   pull_request_target:
     types: [opened, synchronize, reopened]

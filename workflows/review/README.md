@@ -21,7 +21,7 @@ flowchart TD
 
     subgraph Review[1. Review]
         V1[Claude reviews repo]
-        V2[Gemini reviews repo]
+        V2[Antigravity reviews repo]
         V3[Codex reviews repo]
     end
 
@@ -29,7 +29,7 @@ flowchart TD
 
     subgraph CrossReview[2. Cross Review]
         X1[Claude critiques others' findings]
-        X2[Gemini critiques others' findings]
+        X2[Antigravity critiques others' findings]
         X3[Codex critiques others' findings]
     end
 
@@ -41,8 +41,8 @@ flowchart TD
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `review` | claude, gemini, codex | Each agent independently explores the repo and reports findings and improvements. |
-| 2 | `cross-review` | claude, gemini, codex | Each agent cross-checks the other agents' findings, agreeing, disputing, or escalating. |
+| 1 | `review` | claude, antigravity, codex | Each agent independently explores the repo and reports findings and improvements. |
+| 2 | `cross-review` | claude, antigravity, codex | Each agent cross-checks the other agents' findings, agreeing, disputing, or escalating. |
 | 3 | `synthesize` | codex | Single agent merges first-round and cross-review output into one ranked consensus plan. |
 
 ## Run

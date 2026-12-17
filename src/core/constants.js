@@ -1,5 +1,5 @@
 /** @type {string[]} */
-const DEFAULT_AGENT_PROVIDERS = ['claude', 'gemini', 'codex']
+const DEFAULT_AGENT_PROVIDERS = ['claude', 'antigravity', 'codex']
 const DEFAULT_AGENT_CSV = DEFAULT_AGENT_PROVIDERS.join(',')
 /** @type {string[]} */
 const DEFAULT_FOLLOWUP_AGENTS = ['codex']

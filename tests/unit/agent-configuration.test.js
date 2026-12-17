@@ -7,9 +7,11 @@ const {
   formatAgentConfigLabel,
   getAgentEffortOptions,
   getAgentModelOptions,
+  getAgentProviderLabel,
   getBestModelForProvider,
   getEffortAvailabilityNotice,
   getHighestEffortForModel,
+  normalizeAgentProvider,
   normalizeProviderEffortMap,
   normalizeProviderModelMap,
   resolveAgentRunConfig,
@@ -19,64 +21,90 @@ const {
 /** @type {Record<string, string[]>} */
 const EXPECTED_MODELS = {
   claude: [
+    'claude-opus-5-5',
     'claude-opus-5',
     'claude-opus-4-8',
+    'claude-fable-5-2',
+    'claude-fable-5-1',
     'claude-fable-5',
+    'claude-sonnet-5-5',
     'claude-sonnet-5',
+    'claude-haiku-5-5',
     'claude-haiku-4-5',
+  ],
+  antigravity: [
+    'gemini-4-argon',
+    'gemini-3.1-pro',
+    'gemini-3.8-flash',
   ],
   codex: [
     'gpt-6.1-sol',
-    'gpt-5.6-sol',
+    'gpt-6-astra',
+    'gpt-6-sol',
+    'gpt-6-luna',
     'gpt-5.6-terra',
     'gpt-5.6-luna',
     'gpt-5.4-mini',
   ],
-  gemini: [
-    'gemini-3.1-pro-preview',
-    'gemini-3.6-flash',
-    'gemini-3.5-flash-lite',
-  ],
   opencode: [
     'moonshotai/kimi-k3',
     'moonshotai/kimi-k2.7-code',
-    'z-ai/glm-5.2',
+    'z-ai/glm-5.3-flash',
     'deepseek/deepseek-v4-pro',
-    '~deepseek/deepseek-v4-flash-latest',
-    'x-ai/grok-4.5',
+    'deepseek/deepseek-v4.1-flash',
+    'x-ai/grok-4.7',
+    'x-ai/grok-4.6',
     'minimax/minimax-m3',
+    'mistralai/mistral-large-4-0',
+  ],
+  muse: [
+    'muse-wonder-1.0',
+    'muse-spark-1.3',
+    'muse-spark-1.2',
   ],
 }
 
 const EXPECTED_LABELS = {
+  'claude-opus-5-5': 'Opus 5.5',
   'claude-opus-5': 'Opus 5',
   'claude-opus-4-8': 'Opus 4.8',
+  'claude-fable-5-2': 'Fable 5.2',
+  'claude-fable-5-1': 'Fable 5.1',
   'claude-fable-5': 'Fable 5',
+  'claude-sonnet-5-5': 'Sonnet 5.5',
   'claude-sonnet-5': 'Sonnet 5',
+  'claude-haiku-5-5': 'Haiku 5.5',
   'claude-haiku-4-5': 'Haiku 4.5',
+  'gemini-4-argon': 'Gemini 4 Argon',
+  'gemini-3.1-pro': 'Gemini 3.1 Pro',
+  'gemini-3.8-flash': 'Gemini 3.8 Flash',
   'gpt-6.1-sol': 'GPT 6.1 Sol',
-  'gpt-5.6-sol': 'GPT 5.6 Sol',
+  'gpt-6-astra': 'GPT 6 Astra',
+  'gpt-6-sol': 'GPT 6 Sol',
+  'gpt-6-luna': 'GPT 6 Luna',
   'gpt-5.6-terra': 'GPT 5.6 Terra',
   'gpt-5.6-luna': 'GPT 5.6 Luna',
   'gpt-5.4-mini': 'GPT 5.4 Mini',
-  'gemini-3.1-pro-preview': 'Gemini 3.1 Pro',
-  'gemini-3.6-flash': 'Gemini 3.6 Flash',
-  'gemini-3.5-flash-lite': 'Gemini 3.5 Flash Lite',
   'moonshotai/kimi-k3': 'Kimi K3',
   'moonshotai/kimi-k2.7-code': 'Kimi K2.7 Code',
-  'z-ai/glm-5.2': 'GLM 5.2',
+  'z-ai/glm-5.3-flash': 'GLM 5.3 Flash',
   'deepseek/deepseek-v4-pro': 'DeepSeek V4 Pro',
-  '~deepseek/deepseek-v4-flash-latest': 'DeepSeek V4 Flash Latest',
-  'x-ai/grok-4.5': 'Grok 4.5',
+  'deepseek/deepseek-v4.1-flash': 'DeepSeek V4.1 Flash',
+  'x-ai/grok-4.7': 'Grok 4.7',
+  'x-ai/grok-4.6': 'Grok 4.6',
   'minimax/minimax-m3': 'MiniMax M3',
+  'mistralai/mistral-large-4-0': 'Mistral Large 4',
+  'muse-wonder-1.0': 'Muse Wonder 1.0',
+  'muse-spark-1.3': 'Muse Spark 1.3',
+  'muse-spark-1.2': 'Muse Spark 1.2',
 }
 
 test('catalog matches the verified React UI snapshot and remains serializable', () => {
-  assert.deepEqual(SUPPORTED_AGENT_PROVIDERS, ['claude', 'gemini', 'codex', 'opencode'])
+  assert.deepEqual(SUPPORTED_AGENT_PROVIDERS, ['claude', 'antigravity', 'codex', 'opencode', 'muse'])
   assert.deepEqual(AGENT_CONFIGURATION_CATALOG.provenance, {
     source: 'netlify-react-ui AgentConfigModal/models.ts',
-    commit: '0a61ba66',
-    syncedAt: '2026-08-06',
+    commit: '54df4988',
+    syncedAt: '2026-12-14',
   })
   assert.doesNotThrow(() => JSON.parse(JSON.stringify(AGENT_CONFIGURATION_CATALOG)))
 
@@ -92,11 +120,32 @@ test('catalog matches the verified React UI snapshot and remains serializable', 
       provider.models.map((model) => [model.id, model.label])),
   )
   assert.deepEqual(actualLabels, EXPECTED_LABELS)
+})
 
-  const flash = AGENT_CONFIGURATION_CATALOG.providers
-    .find((provider) => provider.id === 'opencode')
-    .models.find((model) => model.id === '~deepseek/deepseek-v4-flash-latest')
-  assert.equal(flash.aliasFor, 'deepseek/deepseek-v4-flash-0731')
+test('gemini is an alias for antigravity everywhere a provider is named', () => {
+  assert.equal(normalizeAgentProvider('gemini'), 'antigravity')
+  assert.equal(normalizeAgentProvider(' Gemini '), 'antigravity')
+  assert.equal((/** @type {string[]} */ (SUPPORTED_AGENT_PROVIDERS)).includes('gemini'), false)
+  assert.deepEqual(
+    validateAgentConfig({ agent: 'gemini', model: 'gemini-4-argon', effort: 'high' }),
+    { agent: 'antigravity', model: 'gemini-4-argon', effort: 'high', warnings: [] },
+  )
+  assert.deepEqual(normalizeProviderModelMap(['gemini=gemini-4-argon']), { antigravity: 'gemini-4-argon' })
+  assert.deepEqual(
+    resolveAgentRunConfig('gemini', { defaults: { models: { gemini: 'gemini-3.8-flash' } } }),
+    { agent: 'antigravity', model: 'gemini-3.8-flash', warnings: [] },
+  )
+  assert.throws(
+    () => normalizeProviderModelMap(['gemini=gemini-4-argon', 'antigravity=gemini-3.1-pro']),
+    { code: 'duplicate_model_assignment' },
+  )
+  assert.equal(getAgentProviderLabel('gemini'), 'Antigravity')
+  assert.equal(getBestModelForProvider('gemini'), 'gemini-4-argon')
+})
+
+test('grok is not a provider until the Agent Runner enables it', () => {
+  assert.equal(normalizeAgentProvider('grok'), undefined)
+  assert.throws(() => validateAgentConfig({ agent: 'grok' }), { code: 'unsupported_agent' })
 })
 
 test('Auto omits both model and effort', () => {
@@ -113,9 +162,10 @@ test('Auto omits both model and effort', () => {
   }), { agent: 'claude', warnings: [] })
 })
 
-test('Claude, Codex, and Gemini models accept every low/medium/high effort', () => {
-  for (const agent of ['claude', 'codex', 'gemini']) {
+test('Claude, Codex, Antigravity, and Muse models accept every low/medium/high effort', () => {
+  for (const agent of ['claude', 'codex', 'antigravity', 'muse']) {
     for (const model of EXPECTED_MODELS[agent]) {
+      if (model === 'gemini-3.1-pro') continue
       for (const effort of ['low', 'medium', 'high']) {
         assert.deepEqual(
           validateAgentConfig({ agent, model, effort }),
@@ -127,32 +177,39 @@ test('Claude, Codex, and Gemini models accept every low/medium/high effort', () 
   }
 })
 
-test('OpenCode model effort matrix and Max wire translations are exhaustive', () => {
-  /** @type {Array<[string, string[], { max?: string }]>} */
+test('restricted effort matrices and Max wire translations are exhaustive', () => {
+  /** @type {Array<[string, string, string[], { max?: string }]>} */
   const cases = [
-    ['moonshotai/kimi-k3', ['low', 'high', 'max'], { max: 'max' }],
-    ['moonshotai/kimi-k2.7-code', [], {}],
-    ['z-ai/glm-5.2', ['high', 'max'], { max: 'xhigh' }],
-    ['deepseek/deepseek-v4-pro', ['high', 'max'], { max: 'xhigh' }],
-    ['~deepseek/deepseek-v4-flash-latest', ['low', 'high', 'max'], { max: 'max' }],
-    ['x-ai/grok-4.5', ['low', 'medium', 'high'], {}],
-    ['minimax/minimax-m3', [], {}],
+    ['opencode', 'moonshotai/kimi-k3', ['low', 'high', 'max'], { max: 'max' }],
+    ['opencode', 'moonshotai/kimi-k2.7-code', [], {}],
+    ['opencode', 'z-ai/glm-5.3-flash', ['low', 'high', 'max'], { max: 'max' }],
+    ['opencode', 'deepseek/deepseek-v4-pro', ['high', 'max'], { max: 'xhigh' }],
+    ['opencode', 'deepseek/deepseek-v4.1-flash', ['low', 'high', 'max'], { max: 'max' }],
+    ['opencode', 'x-ai/grok-4.7', ['low', 'medium', 'high', 'max'], { max: 'xhigh' }],
+    ['opencode', 'x-ai/grok-4.6', ['low', 'medium', 'high', 'max'], { max: 'xhigh' }],
+    ['opencode', 'minimax/minimax-m3', [], {}],
+    ['opencode', 'mistralai/mistral-large-4-0', [], {}],
+    ['antigravity', 'gemini-3.1-pro', ['low', 'high'], {}],
   ]
+  assert.deepEqual(
+    cases.filter(([agent]) => agent === 'opencode').map(([, model]) => model),
+    EXPECTED_MODELS.opencode,
+  )
   const candidateEfforts = ['low', 'medium', 'high', 'max', 'xhigh']
 
-  for (const [model, allowed, translations] of cases) {
+  for (const [agent, model, allowed, translations] of cases) {
     for (const effort of candidateEfforts) {
       const shouldAllow = allowed.includes(effort)
         || (effort === 'xhigh' && translations.max === 'xhigh')
       if (!shouldAllow) {
         assert.throws(
-          () => validateAgentConfig({ agent: 'opencode', model, effort }),
+          () => validateAgentConfig({ agent, model, effort }),
           { code: 'unsupported_model_effort' },
           JSON.stringify({ model, effort, allowed }),
         )
         continue
       }
-      const result = validateAgentConfig({ agent: 'opencode', model, effort })
+      const result = validateAgentConfig({ agent, model, effort })
       const expectedEffort = effort === 'max' ? (translations.max || 'max') : effort
       assert.equal(result.effort, expectedEffort, JSON.stringify({ model, effort, result }))
     }
@@ -228,7 +285,7 @@ test('known invalids fail before mutation', () => {
 
 test('unknown future IDs pass through exactly with warnings', () => {
   const result = validateAgentConfig({
-    agent: 'gemini',
+    agent: 'antigravity',
     model: 'gemini-future-experimental',
     effort: 'turbo',
   })
@@ -242,10 +299,10 @@ test('unknown future IDs pass through exactly with warnings', () => {
 test('mapping normalizers reject duplicates and old provider-list model forms', () => {
   assert.deepEqual(normalizeProviderModelMap([
     'claude=claude-opus-4-8',
-    'codex=gpt-5.6-sol',
+    'codex=gpt-6-sol',
   ]), {
     claude: 'claude-opus-4-8',
-    codex: 'gpt-5.6-sol',
+    codex: 'gpt-6-sol',
   })
   assert.deepEqual(normalizeProviderEffortMap({ claude: 'High' }), { claude: 'High' })
   assert.throws(
@@ -269,13 +326,13 @@ test('mapping normalizers reject duplicates and old provider-list model forms', 
 test('catalog helpers preserve unknown values and display Max', () => {
   assert.deepEqual(getAgentModelOptions('claude').slice(0, 2), [
     { id: 'auto', label: 'Auto' },
-    { id: 'claude-opus-5', label: 'Opus 5' },
+    { id: 'claude-opus-5-5', label: 'Opus 5.5' },
   ])
   assert.deepEqual(getAgentModelOptions('claude', { includeModel: 'future-model' }).at(-1), {
     id: 'future-model',
     label: 'future-model',
   })
-  assert.deepEqual(getAgentEffortOptions('opencode', 'z-ai/glm-5.2'), [
+  assert.deepEqual(getAgentEffortOptions('opencode', 'deepseek/deepseek-v4-pro'), [
     { id: 'auto', label: 'Auto' },
     { id: 'high', label: 'High' },
     { id: 'max', label: 'Max' },
@@ -285,8 +342,8 @@ test('catalog helpers preserve unknown values and display Max', () => {
     /does not expose/,
   )
   assert.equal(
-    formatAgentConfigLabel({ agent: 'opencode', model: 'z-ai/glm-5.2', effort: 'xhigh' }),
-    'OpenCode · GLM 5.2 · Max',
+    formatAgentConfigLabel({ agent: 'opencode', model: 'deepseek/deepseek-v4-pro', effort: 'xhigh' }),
+    'OpenCode · DeepSeek V4 Pro · Max',
   )
   assert.equal(
     formatAgentConfigLabel({ agent: 'claude', model: 'future-model', effort: 'turbo' }),
@@ -295,30 +352,33 @@ test('catalog helpers preserve unknown values and display Max', () => {
 })
 
 test('getBestModelForProvider returns the flagship model per provider', () => {
-  assert.equal(getBestModelForProvider('claude'), 'claude-fable-5')
-  assert.equal(getBestModelForProvider('gemini'), 'gemini-3.1-pro-preview')
+  assert.equal(getBestModelForProvider('claude'), 'claude-opus-5-5')
+  assert.equal(getBestModelForProvider('antigravity'), 'gemini-4-argon')
   assert.equal(getBestModelForProvider('codex'), 'gpt-6.1-sol')
   assert.equal(getBestModelForProvider('opencode'), 'moonshotai/kimi-k3')
+  assert.equal(getBestModelForProvider('muse'), 'muse-wonder-1.0')
   assert.equal(getBestModelForProvider('unknown-provider'), 'auto')
 })
 
 test('getHighestEffortForModel returns the top catalog effort or auto', () => {
   assert.equal(getHighestEffortForModel('claude', 'claude-opus-5'), 'high')
-  assert.equal(getHighestEffortForModel('opencode', 'z-ai/glm-5.2'), 'max')
+  assert.equal(getHighestEffortForModel('opencode', 'z-ai/glm-5.3-flash'), 'max')
+  assert.equal(getHighestEffortForModel('antigravity', 'gemini-3.1-pro'), 'high')
   assert.equal(getHighestEffortForModel('opencode', 'moonshotai/kimi-k3'), 'max')
   assert.equal(getHighestEffortForModel('opencode', 'moonshotai/kimi-k2.7-code'), 'auto')
   assert.equal(getHighestEffortForModel('claude', 'auto'), 'auto')
 })
 
-test('catalog exposes a configurable defaultModel per provider (Claude = Fable 5)', () => {
+test('catalog exposes a configurable defaultModel per provider (Claude = Opus 5.5)', () => {
   const byId = Object.fromEntries(
     AGENT_CONFIGURATION_CATALOG.providers.map((p) => [p.id, p.defaultModel]),
   )
   assert.deepEqual(byId, {
-    claude: 'claude-fable-5',
-    gemini: 'gemini-3.1-pro-preview',
+    claude: 'claude-opus-5-5',
+    antigravity: 'gemini-4-argon',
     codex: 'gpt-6.1-sol',
     opencode: 'moonshotai/kimi-k3',
+    muse: 'muse-wonder-1.0',
   })
   // every defaultModel is a real model of its provider
   for (const p of AGENT_CONFIGURATION_CATALOG.providers) {

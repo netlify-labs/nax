@@ -156,13 +156,13 @@ test('CLI dry-run previews all four multi-instance lineup use cases', () => {
     },
     {
       name: 'flagship council with bare Auto intent',
-      agents: ['claude,gemini,codex,opencode'],
-      expected: [/Claude · Auto/, /Gemini · Auto/, /Codex · Auto/, /OpenCode · Auto/],
+      agents: ['claude,antigravity,codex,opencode'],
+      expected: [/Claude · Auto/, /Antigravity · Auto/, /Codex · Auto/, /OpenCode · Auto/],
     },
     {
       name: 'combined lineup',
-      agents: ['claude:claude-opus-5:high,codex:latest,gemini'],
-      expected: [/Claude · Opus 5 · High/, /Codex · GPT 6\.1/, /Gemini ·/],
+      agents: ['claude:claude-opus-5:high,codex:latest,antigravity'],
+      expected: [/Claude · Opus 5 · High/, /Codex · GPT 6\.1/, /Antigravity ·/],
     },
   ]
 

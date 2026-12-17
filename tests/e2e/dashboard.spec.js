@@ -179,8 +179,8 @@ function writeCompletedRunFixture(projectRoot, options = {}) {
     ? [
         {
           agent: 'codex',
-          instanceId: 'codex:gpt-5.6-sol:high',
-          model: 'gpt-5.6-sol',
+          instanceId: 'codex:gpt-6-sol:high',
+          model: 'gpt-6-sol',
           effort: 'high',
           status: 'completed',
           runnerId: 'runner-1',
@@ -290,12 +290,12 @@ function writeRunningRunFixture(projectRoot) {
     'title: Security Audit',
     'description: Fixture security flow',
     'defaults:',
-    '  agents: [claude, gemini, codex]',
+    '  agents: [claude, antigravity, codex]',
     'steps:',
     '  - id: audit-security',
     '    title: Audit Security',
     '    prompt: prompts/audit.md',
-    '    agents: [claude, gemini, codex]',
+    '    agents: [claude, antigravity, codex]',
     '  - id: synthesize-security-findings',
     '    title: Synthesize Security Findings',
     '    prompt: prompts/synthesize.md',
@@ -329,7 +329,7 @@ function writeRunningRunFixture(projectRoot) {
       title: 'Security Audit',
       dir: flowDir,
       steps: [
-        { id: 'audit-security', title: 'Audit Security', prompt: 'prompts/audit.md', agents: ['claude', 'gemini', 'codex'], submit: 'new-run' },
+        { id: 'audit-security', title: 'Audit Security', prompt: 'prompts/audit.md', agents: ['claude', 'antigravity', 'codex'], submit: 'new-run' },
         { id: 'synthesize-security-findings', title: 'Synthesize Security Findings', prompt: 'prompts/synthesize.md', agents: ['codex'], submit: 'new-run' },
       ],
     },
@@ -338,8 +338,8 @@ function writeRunningRunFixture(projectRoot) {
         id: 'audit-security',
         title: 'Audit Security',
         status: 'running',
-        agents: ['claude', 'gemini', 'codex'],
-        runs: ['claude', 'gemini', 'codex'].map((agent) => ({
+        agents: ['claude', 'antigravity', 'codex'],
+        runs: ['claude', 'antigravity', 'codex'].map((agent) => ({
           agent,
           status: 'submitted',
           runnerId: `runner-${agent}`,
@@ -422,7 +422,7 @@ test('dashboard renders Review graph on desktop', async ({ page }, testInfo) => 
   await expect.poll(() => viewport.getAttribute('style')).toBe(initialTransform)
   await page.keyboard.press('Escape')
 
-  for (const provider of ['Claude', 'Gemini', 'Codex', 'OpenCode']) {
+  for (const provider of ['Claude', 'Antigravity', 'Codex', 'OpenCode']) {
     await review.getByRole('button', { name: `Configure ${provider} Auto for Review` }).click()
     await page.getByRole('button', { name: `Remove ${provider} Auto from Review` }).click()
   }
@@ -431,7 +431,7 @@ test('dashboard renders Review graph on desktop', async ({ page }, testInfo) => 
   await page.getByRole('button', { name: 'Add', exact: true }).click()
 
   const crossReview = page.locator('.workflow-node').filter({ hasText: 'Cross Review' })
-  const inheritedModels = ['Fable 5', 'Opus 5', 'Opus 4.8', 'Sonnet 5']
+  const inheritedModels = ['Opus 5.5', 'Opus 5', 'Opus 4.8', 'Fable 5.2']
   await expect(review.locator('.agent-chip-config')).toHaveText(inheritedModels)
   await expect(crossReview.locator('.agent-chip-config')).toHaveText(inheritedModels)
   await expect(crossReview.locator('.node-footer')).toHaveCSS('min-height', '30px')
@@ -501,7 +501,7 @@ test('dashboard submits a configured workflow instance', async ({ page }) => {
     const reviewNode = page.locator('.workflow-node').first()
     await reviewNode.getByRole('button', { name: /Configure Codex Auto/ }).click()
     await page.getByRole('combobox', { name: 'Model' }).click()
-    await page.getByRole('option', { name: 'GPT 5.6 Sol' }).click()
+    await page.getByRole('option', { name: 'GPT 6 Sol' }).click()
     await page.getByRole('combobox', { name: 'Reasoning effort' }).click()
     await page.getByRole('option', { name: 'High' }).click()
     await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -525,9 +525,9 @@ test('dashboard submits a configured workflow instance', async ({ page }) => {
     expect(requests[0].stepAgents.review).toEqual(expect.arrayContaining([
       expect.objectContaining({
         agent: 'codex',
-        model: 'gpt-5.6-sol',
+        model: 'gpt-6-sol',
         effort: 'high',
-        id: 'codex:gpt-5.6-sol:high',
+        id: 'codex:gpt-6-sol:high',
       }),
     ]))
   } finally {
@@ -567,15 +567,15 @@ test('dashboard adds an opencode instance and changes another instance provider 
     await addPopover.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(addPopover).toBeHidden()
 
-    // Change Claude to a single explicitly configured Gemini instance via the chip caret popover.
+    // Change Claude to a single explicitly configured Antigravity instance via the chip caret popover.
     await proposeNode.getByRole('button', { name: /Configure Claude Auto/ }).click()
     const editProvider = page.getByRole('combobox', { name: 'Provider', exact: true })
     await expect(editProvider.locator('xpath=..').locator('.agent-provider-select-logo .agent-icon')).toBeVisible()
     await editProvider.click()
-    await page.getByRole('option', { name: 'Gemini' }).click()
+    await page.getByRole('option', { name: 'Antigravity' }).click()
     await expect(page.getByText('Quick presets')).toHaveCount(0)
     await page.getByRole('combobox', { name: 'Model', exact: true }).click()
-    await page.getByRole('option', { name: 'Gemini 3.6 Flash' }).click()
+    await page.getByRole('option', { name: 'Gemini 3.8 Flash' }).click()
     await page.getByRole('combobox', { name: 'Reasoning effort', exact: true }).click()
     await page.getByRole('option', { name: 'High' }).click()
     await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -594,10 +594,10 @@ test('dashboard adds an opencode instance and changes another instance provider 
         id: 'opencode:moonshotai/kimi-k3:max',
       }),
       expect.objectContaining({
-        agent: 'gemini',
-        model: 'gemini-3.6-flash',
+        agent: 'antigravity',
+        model: 'gemini-3.8-flash',
         effort: 'high',
-        id: 'gemini:gemini-3.6-flash:high',
+        id: 'antigravity:gemini-3.8-flash:high',
       }),
     ]))
   } finally {
@@ -613,18 +613,18 @@ test('dashboard marks exact existing model and effort configurations while addin
   })
   await summarizeNode.getByRole('button', { name: /Configure Codex Auto/ }).click()
   await page.getByRole('combobox', { name: 'Provider', exact: true }).click()
-  await page.getByRole('option', { name: 'Gemini', exact: true }).click()
+  await page.getByRole('option', { name: 'Antigravity', exact: true }).click()
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(summarizeNode.locator('.agent-chip-config')).toHaveText(['Gemini 3.1 Pro'])
+  await expect(summarizeNode.locator('.agent-chip-config')).toHaveText(['Gemini 4 Argon'])
   await expect(summarizeNode.locator('.agent-chip-effort')).toHaveText(['High'])
 
   await addOneAgent(page, summarizeNode)
   await page.getByRole('combobox', { name: 'Provider', exact: true }).click()
-  await page.getByRole('option', { name: 'Gemini', exact: true }).click()
+  await page.getByRole('option', { name: 'Antigravity', exact: true }).click()
 
   await expect(page.getByRole('heading', { name: 'Configure one agent' })).toBeVisible()
   await page.getByRole('combobox', { name: 'Model', exact: true }).click()
-  const existingModelOption = page.getByRole('option', { name: /Gemini 3\.1 Pro.*High already selected/ })
+  const existingModelOption = page.getByRole('option', { name: /Gemini 4 Argon.*High already selected/ })
   await expect(existingModelOption).toBeVisible()
   await expect(existingModelOption).toBeEnabled()
   await existingModelOption.click()
@@ -638,7 +638,7 @@ test('dashboard marks exact existing model and effort configurations while addin
   await expect(effortInput).toHaveValue('Low')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
 
-  await expect(summarizeNode.locator('.agent-chip-config')).toHaveText(['Gemini 3.1 Pro', 'Gemini 3.1 Pro'])
+  await expect(summarizeNode.locator('.agent-chip-config')).toHaveText(['Gemini 4 Argon', 'Gemini 4 Argon'])
   await expect(summarizeNode.locator('.agent-chip-effort')).toHaveText(['High', 'Low'])
 })
 
@@ -692,7 +692,7 @@ test('dashboard preserves one reasoning effort across multiple manually selected
   await expect(page.getByText('Adds 3 agents.')).toBeVisible()
   await page.getByRole('button', { name: 'Add', exact: true }).click()
 
-  await expect(summarizeNode.locator('.agent-chip-config')).toHaveText(['Auto', 'Fable 5', 'Opus 5', 'Opus 4.8'])
+  await expect(summarizeNode.locator('.agent-chip-config')).toHaveText(['Auto', 'Opus 5', 'Opus 4.8', 'Fable 5'])
   await expect(summarizeNode.locator('.agent-chip-effort')).toHaveText(['Low', 'Low', 'Low'])
 
   for (const model of ['claude-fable-5', 'claude-opus-5', 'claude-opus-4-8']) {
@@ -700,6 +700,8 @@ test('dashboard preserves one reasoning effort across multiple manually selected
     await configureButton.click()
     const configPopover = page.locator('.agent-config-popover:not(.agent-add-popover)')
     await expect(configPopover.getByRole('combobox', { name: 'Reasoning effort', exact: true })).toHaveValue('Low')
+    // Escape only closes the popover once its focus trap (deferred via setTimeout) has focused inside it.
+    await expect(configPopover.locator(':focus')).toHaveCount(1)
     await page.keyboard.press('Escape')
     await expect(configPopover).toBeHidden()
   }
@@ -728,7 +730,7 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     await expect(proposeNode.locator('.agent-chip-config')).toHaveText(['Auto', 'Auto', 'Auto'])
 
     // Explicitly removing every default leaves the step empty until Add agent is used.
-    for (const provider of ['Claude', 'Gemini', 'Codex']) {
+    for (const provider of ['Claude', 'Antigravity', 'Codex']) {
       await proposeNode.getByRole('button', { name: `Configure ${provider} Auto for Propose Next Task` }).click()
       await page.getByRole('button', { name: `Remove ${provider} Auto from Propose Next Task` }).click()
       await expect(proposeNode.getByRole('button', { name: `Configure ${provider} Auto for Propose Next Task` })).toHaveCount(0)
@@ -743,12 +745,12 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     await expect(providerInput.locator('xpath=..').locator('.agent-provider-select-logo .agent-icon')).toBeVisible()
     await providerInput.click()
     const providerOptions = page.getByRole('listbox')
-    for (const provider of ['Claude', 'Gemini', 'Codex', 'OpenCode']) {
+    for (const provider of ['Claude', 'Antigravity', 'Codex', 'OpenCode']) {
       await expect(providerOptions.getByRole('option', { name: provider }).locator('.agent-icon')).toBeVisible()
     }
     await providerOptions.getByRole('option', { name: 'Claude' }).click()
     await expect(page.getByRole('heading', { name: 'Configure one agent' })).toBeVisible()
-    await expect(page.getByRole('combobox', { name: 'Model', exact: true })).toHaveValue('Fable 5')
+    await expect(page.getByRole('combobox', { name: 'Model', exact: true })).toHaveValue('Opus 5.5')
     await expect(page.getByRole('combobox', { name: 'Reasoning effort', exact: true })).toHaveValue('High')
     await page.getByRole('button', { name: 'Back' }).click()
     await page.getByRole('button', { name: /^Several agents/ }).click()
@@ -756,19 +758,20 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     await expect(page.getByText('Adds 4 agents.')).toBeVisible()
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(proposeNode.locator('.agent-chip-config')).toHaveText([
-      'Fable 5',
+      'Opus 5.5',
       'Opus 5',
       'Opus 4.8',
-      'Sonnet 5',
+      'Fable 5.2',
     ])
     await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-haiku-4-5/ })).toHaveCount(0)
     const disabledAddAgent = proposeNode.getByRole('button', { name: 'Add agent' })
     await expect(disabledAddAgent).toBeDisabled()
     await expect(disabledAddAgent).toHaveAttribute('title', 'This step already has the maximum of 4 agent instances.')
     await expect(proposeNode.locator('.add-agent-slot')).toHaveCSS('align-self', 'center')
-    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-5/ })).toBeVisible()
-    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-4-8/ })).toBeVisible()
-    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-fable-5/ })).toBeVisible()
+    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-5-5 / })).toBeVisible()
+    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-5 / })).toBeVisible()
+    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-4-8 / })).toBeVisible()
+    await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-fable-5-2 / })).toBeVisible()
 
     // Per-instance removal only removes the selected tuple.
     await proposeNode.getByRole('button', { name: /Configure Claude claude-opus-4-8/ }).click()
@@ -776,9 +779,9 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     await expect(proposeNode.getByRole('button', { name: /Configure Claude claude-opus-4-8/ })).toHaveCount(0)
 
     // Clear the remaining bake-off before building an independent effort sweep.
-    for (const model of ['claude-fable-5', 'claude-opus-5', 'claude-sonnet-5']) {
-      await proposeNode.getByRole('button', { name: new RegExp(`Configure Claude ${model}`) }).click()
-      await page.getByRole('button', { name: new RegExp(`Remove Claude ${model}`) }).click()
+    for (const model of ['claude-opus-5-5', 'claude-opus-5', 'claude-fable-5-2']) {
+      await proposeNode.getByRole('button', { name: new RegExp(`Configure Claude ${model} `) }).click()
+      await page.getByRole('button', { name: new RegExp(`Remove Claude ${model} `) }).click()
     }
     await expect(proposeNode.locator('.agent-chip')).toHaveCount(0)
 
@@ -807,7 +810,7 @@ test('dashboard builds bake-off and effort-sweep lineups with arena presets', as
     const ids = instances.map((instance) => instance.id)
     expect(new Set(ids).size).toBe(ids.length)
     expect(ids).toEqual(expect.arrayContaining([
-      'claude:claude-fable-5:high',
+      'claude:claude-opus-5-5:high',
       'codex:gpt-6.1-sol:low',
       'codex:gpt-6.1-sol:medium',
       'codex:gpt-6.1-sol:high',
@@ -881,7 +884,7 @@ test('dashboard runs one configured agent on a narrow dark layout', async ({ pag
       }
     }).toEqual({ left: 0, right: 430 })
     await configDrawer.getByRole('combobox', { name: 'Model' }).click()
-    await page.getByRole('option', { name: 'GLM 5.2' }).click()
+    await page.getByRole('option', { name: 'DeepSeek V4 Pro' }).click()
     await configDrawer.getByRole('combobox', { name: 'Reasoning effort' }).click()
     await page.getByRole('option', { name: 'Max' }).click()
     await configDrawer.getByRole('button', { name: 'Save' }).click()
@@ -892,7 +895,7 @@ test('dashboard runs one configured agent on a narrow dark layout', async ({ pag
     await expect.poll(() => submissions.length).toBe(1)
     expect(submissions[0]).toMatchObject({
       agent: 'opencode',
-      model: 'z-ai/glm-5.2',
+      model: 'deepseek/deepseek-v4-pro',
       effort: 'xhigh',
       branch: 'master',
     })
@@ -994,7 +997,7 @@ test('run details timeline shows all configured agents for running steps', async
     await expect(timeline.locator('.run-details-timeline-card').filter({ hasText: 'Audit Security' })).toContainText('In progress')
     await expect(timeline.locator('.run-details-timeline-child-button')).toHaveCount(4)
     await expect(timeline.locator('.run-details-timeline-child-button').filter({ hasText: 'Claude Auto - In progress' })).toBeVisible()
-    await expect(timeline.locator('.run-details-timeline-child-button').filter({ hasText: 'Gemini Auto - In progress' })).toBeVisible()
+    await expect(timeline.locator('.run-details-timeline-child-button').filter({ hasText: 'Antigravity Auto - In progress' })).toBeVisible()
     await expect(timeline.locator('.run-details-timeline-child-button').filter({ hasText: 'Codex Auto - In progress' })).toBeVisible()
     await expect(timeline.locator('.run-details-timeline-card').filter({ hasText: 'Synthesize Security Findings' })).toContainText('Queued')
     await expect(timeline.locator('.run-details-timeline-child-button').filter({ hasText: 'Codex Auto - Queued' })).toBeVisible()
@@ -1237,13 +1240,13 @@ test('dashboard submits a follow-up from run details composer', async ({ page })
     await expect(page.getByText('Show advanced artifacts')).toBeHidden()
     await expect(page.getByRole('button', { name: 'Run follow-up' })).toBeDisabled()
 
-    await page.locator('.run-followup-agent-chip').filter({ hasText: 'Gemini' }).click()
-    await expect(page.getByText('Gemini: start fresh agent runner')).toBeVisible()
+    await page.locator('.run-followup-agent-chip').filter({ hasText: 'Antigravity' }).click()
+    await expect(page.getByText('Antigravity: start fresh agent runner')).toBeVisible()
     await page.getByRole('button', { name: 'Configure' }).click()
     const configDrawer = page.getByRole('dialog', { name: 'Follow-up agent configuration' })
-    await configDrawer.getByRole('tab', { name: 'Gemini' }).click()
+    await configDrawer.getByRole('tab', { name: 'Antigravity' }).click()
     await configDrawer.getByRole('combobox', { name: 'Model' }).click()
-    await page.getByRole('option', { name: 'Gemini 3.1 Pro' }).click()
+    await page.getByRole('option', { name: 'Gemini 4 Argon' }).click()
     await configDrawer.getByRole('combobox', { name: 'Reasoning effort' }).click()
     await page.getByRole('option', { name: 'High' }).click()
     await configDrawer.getByRole('button', { name: 'Save' }).click()
@@ -1261,21 +1264,21 @@ test('dashboard submits a follow-up from run details composer', async ({ page })
       mode: 'follow-up-thread',
       prompt: 'Verify the proposed fix and call out risk.',
       targetId: 'agent-result:review:runner-1:session-1:codex',
-      agents: ['codex', 'gemini'],
-      models: { gemini: 'gemini-3.1-pro-preview' },
-      efforts: { gemini: 'high' },
+      agents: ['codex', 'antigravity'],
+      models: { antigravity: 'gemini-4-argon' },
+      efforts: { antigravity: 'high' },
     })
     expect(followupRequests[0].artifacts).toEqual([{ id: 'workflow-summary:summary.md', kind: 'workflow-summary' }])
     expect(submissions.map((submission) => [submission.agent, submission.existingRunnerId])).toEqual([
       ['codex', 'runner-1'],
-      ['gemini', ''],
+      ['antigravity', ''],
     ])
 
     await followupDialog.getByRole('button', { name: 'Back to results' }).click()
     await expect(followupDialog).toBeHidden()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog', { name: /Workflow results for "Review"/ })).toBeHidden()
-    await expect(page.locator('.run-item').filter({ hasText: 'Follow-up on Review (Gemini)' })).toBeVisible()
+    await expect(page.locator('.run-item').filter({ hasText: 'Follow-up on Review (Antigravity)' })).toBeVisible()
   } finally {
     await server.close()
   }

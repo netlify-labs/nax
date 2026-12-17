@@ -2,7 +2,7 @@
 
 # Netlify-Agent-eXecutor (`nax`)
 
-**Run multi-step Netlify Agent workflows across Claude, Codex, Gemini, and OpenCode from your Netlify project.**
+**Run multi-step Netlify Agent workflows across Claude, Codex, Antigravity, OpenCode, and Muse from your Netlify project.**
 
 </div>
 
@@ -34,7 +34,7 @@ To control NAX workflows from Claude Code, see the canonical
 
 ### The Problem
 
-You want the best possible coding outcome from the world's leading agentic coding models, not just whichever one you happen to subscribe to. Claude Code, Gemini, and Codex each catch different classes of issues; the real value shows up when they review the same work, cross-check each other's findings, and synthesize one consensus. Doing that manually means:
+You want the best possible coding outcome from the world's leading agentic coding models, not just whichever one you happen to subscribe to. Claude Code, Antigravity, and Codex each catch different classes of issues; the real value shows up when they review the same work, cross-check each other's findings, and synthesize one consensus. Doing that manually means:
 
 - Opening N issues per model with the same prompt
 - Waiting for each agent run to finish before kicking off the next round
@@ -54,7 +54,7 @@ You want the best possible coding outcome from the world's leading agentic codin
 | **Step gating** | Round N+1 starts after every instance is terminal; mixed-success rounds continue with survivors. |
 | **Follow-up sessions** | A step can reuse a runner from a prior step so its agent sees its own context. |
 | **Two transports, one CLI** | Run on GitHub Actions or directly via the Netlify Agent Runner API. |
-| **Single-agent runs** | Start Claude, Codex, Gemini, or OpenCode directly without creating a full workflow. |
+| **Single-agent runs** | Start Claude, Codex, Antigravity, OpenCode, or Muse directly without creating a full workflow. |
 | **Model and effort controls** | Pin real provider-specific model IDs and reasoning effort, or leave both on Auto. |
 | **Failure isolation** | Survivors continue after a partial failure; an all-failed step halts the workflow. |
 | **Project-aware Netlify selection** | Multi-project repos prompt for the Netlify project/config to run against. |
@@ -81,7 +81,7 @@ nax run review --dry --force
 nax run review
 
 # Run one agent without a workflow
-nax run agent gemini "Check this branch for broken links"
+nax run agent antigravity "Check this branch for broken links"
 
 # Specific branch / PR, non-interactively
 nax run review --branch fix/auth --transport github-actions --force
@@ -110,7 +110,7 @@ The `review` workflow looks like this:
 │  │  Explore, review, and improve the current setup with three           │  │
 │  │  independent agents.                                                 │  │
 │  │  ╭────────╮ ╭────────╮ ╭───────╮                                     │  │
-│  │  │ Claude │ │ Gemini │ │ Codex │                                     │  │
+│  │  │ Claude │ │ Antigravity │ │ Codex │                                     │  │
 │  │  ╰────────╯ ╰────────╯ ╰───────╯                                     │  │
 │  ╰──────────────────────────────────────────────────────────────────────╯  │
 │                                    │                                       │
@@ -118,10 +118,10 @@ The `review` workflow looks like this:
 │  ╭──────────────────────────────────────────────────────────────────────╮  │
 │  │  2. Cross Review                                  follow-up session  │  │
 │  ├──────────────────────────────────────────────────────────────────────┤  │
-│  │  Cross-check the first-round Claude/Gemini/Codex review findings     │  │
+│  │  Cross-check the first-round Claude/Antigravity/Codex review findings     │  │
 │  │  against each other.                                                 │  │
 │  │  ╭────────╮ ╭────────╮ ╭───────╮                                     │  │
-│  │  │ Claude │ │ Gemini │ │ Codex │                                     │  │
+│  │  │ Claude │ │ Antigravity │ │ Codex │                                     │  │
 │  │  ╰────────╯ ╰────────╯ ╰───────╯                                     │  │
 │  ╰──────────────────────────────────────────────────────────────────────╯  │
 │                                    │                                       │
@@ -140,7 +140,7 @@ The `review` workflow looks like this:
 
 What that produces:
 
-1. **review** — Claude, Gemini, Codex each open a GitHub issue with the review prompt.
+1. **review** — Claude, Antigravity, Codex each open a GitHub issue with the review prompt.
 2. **cross-review** — each agent comments on the *other* agents' issues, via follow-up sessions on the same runner.
 3. **synthesize** — Codex reads both rounds and posts one consensus issue.
 
@@ -279,7 +279,7 @@ nax list
 
    ```bash
    cd frontend
-   nax run agent gemini "Check for broken links"
+   nax run agent antigravity "Check for broken links"
    ```
 
 5. **Hand off the result** to your IDE / the next session:
@@ -444,7 +444,7 @@ nax ci 'npm test -- --runInBand'
 
 ```bash
 nax run agent codex "Review this branch for regressions"
-nax run agent gemini --prompt "Check for broken links"
+nax run agent antigravity --prompt "Check for broken links"
 nax run agent claude --model claude-opus-4-8 --effort high --transport netlify-api
 ```
 
@@ -471,11 +471,11 @@ nax run review \
 # Flagship of each provider
 nax run review \
   --agents claude:latest:high \
-  --agents gemini:latest:high \
+  --agents antigravity:latest:high \
   --agents codex:latest:high
 ```
 
-Bare providers such as `--agents claude,gemini,codex` remain Auto and omit
+Bare providers such as `--agents claude,antigravity,codex` remain Auto and omit
 model and effort on the wire. `latest` and `default` resolve at launch to the
 catalog default and are recorded concretely for retry and resume. Exact
 duplicate tuples are rejected.
@@ -493,7 +493,7 @@ In t3code: **Settings → Providers → Add provider → Show more → Local ACP
 - Each ACP session is one agent runner. The first prompt starts it on the workspace's branch when that branch is pushed; later prompts are follow-up sessions.
 - The project folder must be in a git repository linked to a Netlify site (`netlify link`), or `NETLIFY_SITE_ID` must be set. In a repository that links several sites, a **Netlify site** option picks one, defaulting to the site that contains the folder.
 - Before the first runner starts, nax checks that the site builds the same repository as `git remote origin`, and refuses sites deployed without git or built from another repository.
-- The model picker lists every agent (Claude, Codex, Gemini, OpenCode) and its models; effort is the reasoning level.
+- The model picker lists every agent (Claude, Codex, Antigravity, OpenCode, Muse) and its models; effort is the reasoning level.
 - **Changes** decides where each turn's work goes: **Apply locally** (default) applies that session's diff to the workspace, and **Pull request** opens or updates the runner's PR instead. A diff that does not apply cleanly is saved under `.nax/acp-sessions/<session>/` and the workspace is left untouched.
 - Runners work from the pushed branch, or the site's production branch when the local branch is not on origin. The first turn warns you about unpushed commits and uncommitted edits, and tells the remote agent which local work it cannot see. Commit and push what the runner should work on.
 - Progress arrives as the runner's current step, polled every 10 seconds (`--poll-interval <seconds>`); runners do not stream tokens or tool calls. Each turn has the platform's 25-minute limit.
@@ -654,14 +654,14 @@ flowchart LR
   subgraph r1[Step 1: review]
     direction TB
     c1[Claude]
-    g1[Gemini]
+    g1[Antigravity]
     x1[Codex]
   end
   r1 --> r2
   subgraph r2[Step 2: cross-review]
     direction TB
     c2[Claude]
-    g2[Gemini]
+    g2[Antigravity]
     x2[Codex]
   end
   r2 --> syn[Step 3: synthesize<br/>Codex posts consensus]
@@ -737,7 +737,7 @@ description: Review, cross-review, and synthesize findings.
 
 defaults:
   transport: auto
-  agents: [claude, gemini, codex]
+  agents: [claude, antigravity, codex]
 
 steps:
   - id: review
@@ -747,7 +747,7 @@ steps:
     submit: new-run       # `new-run` spawns a fresh runner, `follow-up` reuses the runner from `input`
     agents:
       - { agent: claude, models: [claude-opus-5, claude-opus-4-8] }
-      - gemini
+      - antigravity
       - codex
     waitFor: agent-results
 
@@ -848,7 +848,7 @@ Failed and timed-out runs are terminal; resume only polls in-flight runs. To ret
 
 ```bash
 nax run --retry <run-id>
-nax run review --retry <run-id> --step cross-review --agent gemini
+nax run review --retry <run-id> --step cross-review --agent antigravity
 nax run review --step <step-id>      # re-run one step from scratch
 ```
 
@@ -887,7 +887,7 @@ nax run review --step <step-id>      # re-run one step from scratch
 - **`netlify-api` transport assumes outbound network.** Your machine must reach Netlify's API.
 - **Local site slugs are best-effort.** `nax` can read exact site IDs from `.netlify/state.json`; if a multi-project repo is only linked at the root, per-project options show directories/configs instead of guessed site names.
 - **Sync starts with known local runners.** `nax admin sync last` refreshes the latest local runner. It does not yet discover every remote Agent Runner for a site.
-- **Four supported providers.** Claude, Gemini, Codex, and opt-in OpenCode are supported. Bundled council workflows keep their existing three-provider defaults unless you select OpenCode.
+- **Five supported providers.** Claude, Antigravity, Codex, and opt-in OpenCode and Muse are supported. `gemini` is accepted as an alias for `antigravity`. Bundled council workflows keep their existing three-provider defaults unless you select another provider.
 - **No automatic rollback.** Partial failures are retained as evidence while surviving instances continue; NAX does not revert work produced by a failed or mixed workflow.
 
 ---

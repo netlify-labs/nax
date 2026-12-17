@@ -77,7 +77,7 @@ test('flowToGraph spaces the next node after long descriptions', () => {
         id: 'one',
         title: 'One',
         description: 'React to adversarial scores, concede valid criticism, defend strong ideas, and identify blind spots. '.repeat(8),
-        agents: ['claude', 'gemini', 'codex'],
+        agents: ['claude', 'antigravity', 'codex'],
         submit: 'follow-up',
       },
       { id: 'two', title: 'Two', agents: ['codex'], submit: 'new-run' },
@@ -107,7 +107,7 @@ test('flowToGraph drops steps with no selected agents and reconnects runnable st
     title: 'Mixed',
     steps: [
       { id: 'one', title: 'One', agents: ['claude'], submit: 'new-run' },
-      { id: 'two', title: 'Two', agents: ['gemini'], submit: 'new-run' },
+      { id: 'two', title: 'Two', agents: ['antigravity'], submit: 'new-run' },
       { id: 'three', title: 'Three', agents: ['codex'], submit: 'new-run' },
     ],
   }
@@ -152,7 +152,7 @@ test('flowToGraph keeps available agents visible when overlaying filtered run st
     id: 'stateful',
     title: 'Stateful',
     steps: [
-      { id: 'one', title: 'One', agents: ['claude', 'gemini', 'codex'], submit: 'new-run' },
+      { id: 'one', title: 'One', agents: ['claude', 'antigravity', 'codex'], submit: 'new-run' },
     ],
   }
   const runState = {
@@ -166,7 +166,7 @@ test('flowToGraph keeps available agents visible when overlaying filtered run st
 
   const graph = flowToGraph({ flow, runState })
 
-  assert.deepEqual(graph.nodes[0].data.agents, ['claude', 'gemini', 'codex'])
+  assert.deepEqual(graph.nodes[0].data.agents, ['claude', 'antigravity', 'codex'])
   assert.deepEqual(graph.nodes[0].data.selectedAgents, [{
     agent: 'claude',
     id: 'claude:auto:auto',

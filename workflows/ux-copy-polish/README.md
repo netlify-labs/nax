@@ -8,7 +8,7 @@ Use this for loading states, skeletons, empty states, transitions, CTA hierarchy
 
 | # | Step | Agents | Purpose |
 |---|------|--------|---------|
-| 1 | `audit` | claude, gemini, codex | Each agent inspects UX polish and copy friction. |
+| 1 | `audit` | claude, antigravity, codex | Each agent inspects UX polish and copy friction. |
 | 2 | `synthesize` | codex | Selects changes with the best user impact and lowest risk. |
 | 3 | `implement` | codex | Applies focused UI and copy improvements. |
 

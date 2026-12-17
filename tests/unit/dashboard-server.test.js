@@ -702,7 +702,7 @@ test('dashboard dry-run returns preview output without writing artifacts', async
       branch: 'master',
       stepAgents: {
         review: [{ agent: 'claude' }, { agent: 'codex' }],
-        'cross-review': [{ agent: 'gemini' }],
+        'cross-review': [{ agent: 'antigravity' }],
         synthesize: [{ agent: 'codex' }],
       },
     })
@@ -716,7 +716,7 @@ test('dashboard dry-run returns preview output without writing artifacts', async
       '--step-agents',
       'review=claude,codex',
       '--step-agents',
-      'cross-review=gemini',
+      'cross-review=antigravity',
       '--step-agents',
       'synthesize=codex',
     ])
@@ -947,17 +947,17 @@ test('dashboard cancel endpoint stops durable workflow runners without a live ru
       id: 'review',
       title: 'Review',
       steps: [
-        { id: 'review', title: 'Review', agents: ['claude', 'gemini', 'codex'], submit: 'new-run' },
+        { id: 'review', title: 'Review', agents: ['claude', 'antigravity', 'codex'], submit: 'new-run' },
       ],
     },
     steps: [{
       id: 'review',
       title: 'Review',
       status: 'running',
-      agents: ['claude', 'gemini', 'codex'],
+      agents: ['claude', 'antigravity', 'codex'],
       runs: [
         { agent: 'claude', status: 'pending' },
-        { agent: 'gemini', status: 'submitted', runnerId: '' },
+        { agent: 'antigravity', status: 'submitted', runnerId: '' },
         { agent: 'codex', status: 'completed', runnerId: 'runner-codex' },
         { agent: 'claude-followup', status: 'submitted', runnerId: 'runner-source', existingRunnerId: 'runner-source' },
       ],
@@ -978,13 +978,13 @@ test('dashboard cancel endpoint stops durable workflow runners without a live ru
       branch: 'main',
       stepId: 'review',
       stepTitle: 'Review',
-      agent: 'gemini',
+      agent: 'antigravity',
       status: 'submitted',
-      runnerId: 'runner-gemini',
+      runnerId: 'runner-antigravity',
       sessionId: '',
       links: {
-        agentRunUrl: 'https://app.netlify.com/projects/example/agent-runs/runner-gemini',
-        sessionUrl: 'https://app.netlify.com/projects/example/agent-runs/runner-gemini',
+        agentRunUrl: 'https://app.netlify.com/projects/example/agent-runs/runner-antigravity',
+        sessionUrl: 'https://app.netlify.com/projects/example/agent-runs/runner-antigravity',
       },
       submittedAfterSeconds: 11,
     }),
@@ -1005,16 +1005,16 @@ test('dashboard cancel endpoint stops durable workflow runners without a live ru
     assert.equal(response.payload.cancelled, true)
     assert.equal(response.payload.remoteStopped, 1)
     assert.equal(response.payload.remoteStopAttempted, 1)
-    assert.deepEqual(stopped, ['runner-gemini'])
+    assert.deepEqual(stopped, ['runner-antigravity'])
 
     const state = JSON.parse(fs.readFileSync(path.join(dir, 'workflow.json'), 'utf8'))
     assert.equal(state.status, 'cancelled')
     assert.equal(state.steps[0].status, 'cancelled')
     assert.deepEqual(state.steps[0].runs.map((run) => run.status), ['cancelled', 'cancelled', 'completed', 'cancelled'])
-    assert.equal(state.steps[0].runs[1].runnerId, 'runner-gemini')
+    assert.equal(state.steps[0].runs[1].runnerId, 'runner-antigravity')
     assert.equal(state.steps[0].runs[1].submittedAfterSeconds, 11)
-    assert.deepEqual(state.remoteCancel.runnerIds, ['runner-gemini'])
-    assert.deepEqual(state.remoteCancel.stopped, ['runner-gemini'])
+    assert.deepEqual(state.remoteCancel.runnerIds, ['runner-antigravity'])
+    assert.deepEqual(state.remoteCancel.stopped, ['runner-antigravity'])
 
     const eventTypes = fs.readFileSync(path.join(dir, 'events.jsonl'), 'utf8')
       .trim()
@@ -1057,11 +1057,11 @@ test('dashboard agent cancel endpoint stops only the selected workflow runner', 
           sessionId: 'session-claude',
         },
         {
-          agent: 'gemini',
-          instanceId: 'gemini:gemini-3.1-pro:auto',
+          agent: 'antigravity',
+          instanceId: 'antigravity:gemini-3.1-pro:auto',
           status: 'running',
-          runnerId: 'runner-gemini',
-          sessionId: 'session-gemini',
+          runnerId: 'runner-antigravity',
+          sessionId: 'session-antigravity',
         },
       ],
     }],
@@ -1081,16 +1081,16 @@ test('dashboard agent cancel endpoint stops only the selected workflow runner', 
       server.token,
       {
         stepId: 'review',
-        instanceId: 'gemini:gemini-3.1-pro:auto',
-        agent: 'gemini',
-        runnerId: 'runner-gemini',
+        instanceId: 'antigravity:gemini-3.1-pro:auto',
+        agent: 'antigravity',
+        runnerId: 'runner-antigravity',
       },
     )
     assert.equal(response.statusCode, 200, response.payload?.error?.message)
     assert.equal(response.payload.cancelled, true)
-    assert.equal(response.payload.instanceId, 'gemini:gemini-3.1-pro:auto')
+    assert.equal(response.payload.instanceId, 'antigravity:gemini-3.1-pro:auto')
     assert.equal(response.payload.remoteStopped, true)
-    assert.deepEqual(stopped, ['runner-gemini'])
+    assert.deepEqual(stopped, ['runner-antigravity'])
 
     const state = JSON.parse(fs.readFileSync(path.join(dir, 'workflow.json'), 'utf8'))
     assert.equal(state.status, 'running')
@@ -1110,12 +1110,12 @@ test('dashboard runs API reads durable workflow state from .nax', async () => {
     'title: Review',
     'description: Project-local dashboard flow',
     'defaults:',
-    '  agents: [claude, gemini, codex]',
+    '  agents: [claude, antigravity, codex]',
     'steps:',
     '  - id: review',
     '    title: Review',
     '    prompt: prompts/review.md',
-    '    agents: [claude, gemini, codex]',
+    '    agents: [claude, antigravity, codex]',
     '',
   ].join('\n'))
   fs.writeFileSync(path.join(flowDir, 'prompts', 'review.md'), '---\ntitle: Review\n---\n\nPrompt\n')
@@ -1266,7 +1266,7 @@ test('dashboard runs API reads durable workflow state from .nax', async () => {
     assert.equal(graph.payload.run.options.target.branch, 'main')
     assert.equal(graph.payload.workflow.id, 'review')
     assert.equal(graph.payload.graph.metadata.hasRunState, true)
-    assert.deepEqual(graph.payload.graph.nodes[0].data.agents, ['claude', 'gemini', 'codex'])
+    assert.deepEqual(graph.payload.graph.nodes[0].data.agents, ['claude', 'antigravity', 'codex'])
     assert.deepEqual(graph.payload.graph.nodes[0].data.selectedAgents, [{
       agent: 'codex',
       id: 'codex:auto:auto',
@@ -1340,7 +1340,7 @@ test('dashboard standalone agent endpoint submits and persists exact model and e
     const request = {
       prompt: 'Audit the services directory.',
       agent: 'opencode',
-      models: { opencode: 'z-ai/glm-5.2' },
+      models: { opencode: 'deepseek/deepseek-v4-pro' },
       efforts: { opencode: 'max' },
       branch: 'main',
       transport: 'netlify-api',
@@ -1353,12 +1353,12 @@ test('dashboard standalone agent endpoint submits and persists exact model and e
     assert.equal(submissions.length, 1)
     assert.equal(submissions[0].branch, 'main')
     assert.equal(submissions[0].run.agent, 'opencode')
-    assert.equal(submissions[0].run.model, 'z-ai/glm-5.2')
+    assert.equal(submissions[0].run.model, 'deepseek/deepseek-v4-pro')
     assert.equal(submissions[0].run.effort, 'xhigh')
-    assert.equal(started.payload.submission.model, 'z-ai/glm-5.2')
+    assert.equal(started.payload.submission.model, 'deepseek/deepseek-v4-pro')
     assert.equal(started.payload.submission.effort, 'xhigh')
     assert.equal(started.payload.run.flowId, 'agent-run')
-    assert.equal(started.payload.run.steps[0].runs[0].model, 'z-ai/glm-5.2')
+    assert.equal(started.payload.run.steps[0].runs[0].model, 'deepseek/deepseek-v4-pro')
     assert.equal(started.payload.run.steps[0].runs[0].effort, 'xhigh')
 
     const runId = started.payload.run.runId
@@ -1366,12 +1366,12 @@ test('dashboard standalone agent endpoint submits and persists exact model and e
     assert.equal(graph.statusCode, 200)
     assert.deepEqual(graph.payload.run.options.agents, [{
       agent: 'opencode',
-      model: 'z-ai/glm-5.2',
+      model: 'deepseek/deepseek-v4-pro',
       effort: 'xhigh',
-      id: 'opencode:z-ai/glm-5.2:xhigh',
+      id: 'opencode:deepseek/deepseek-v4-pro:xhigh',
       resolvedFrom: 'pinned',
     }])
-    assert.equal(graph.payload.graph.nodes[0].data.runs[0].model, 'z-ai/glm-5.2')
+    assert.equal(graph.payload.graph.nodes[0].data.runs[0].model, 'deepseek/deepseek-v4-pro')
     assert.equal(graph.payload.graph.nodes[0].data.runs[0].effort, 'xhigh')
   } finally {
     await server.close()
@@ -1543,7 +1543,7 @@ test('dashboard follow-up endpoint submits matching runner and fresh additional 
       const runnerId = runner.runnerId
       return {
         sessions: [{
-          sessionId: runnerId === 'runner-gemini' ? 'session-gemini' : 'session-codex-followup',
+          sessionId: runnerId === 'runner-antigravity' ? 'session-antigravity' : 'session-codex-followup',
           runnerId,
           status: 'submitted',
           resultText: '',
@@ -1557,7 +1557,7 @@ test('dashboard follow-up endpoint submits matching runner and fresh additional 
       prompt: 'Verify the proposed fix and explain any risk.',
       mode: 'follow-up-thread',
       targetId: 'agent-result:review:runner-1:session-1:codex',
-      agents: ['codex', 'gemini'],
+      agents: ['codex', 'antigravity'],
     })
 
     assert.equal(response.statusCode, 202, response.payload?.error?.message)
@@ -1567,7 +1567,7 @@ test('dashboard follow-up endpoint submits matching runner and fresh additional 
     assert.equal(response.payload.followup.context.delivery, 'sdk')
     assert.deepEqual(response.payload.followup.plan.summary, [
       'Codex: follow-up session',
-      'Gemini: fresh runner',
+      'Antigravity: fresh runner',
     ])
     assert.equal(response.payload.followup.submissions.length, 2)
     assert.equal(response.payload.followup.submissions[0].mode, 'continue-runner')
@@ -1575,11 +1575,11 @@ test('dashboard follow-up endpoint submits matching runner and fresh additional 
     assert.equal(response.payload.followup.submissions[0].sessionId, 'session-codex-followup')
     assert.match(response.payload.followup.submissions[0].links.agentRunUrl, /runner-1\?session=session-codex-followup/)
     assert.equal(response.payload.followup.submissions[1].mode, 'fresh-runner')
-    assert.equal(response.payload.followup.submissions[1].runnerId, 'runner-gemini')
+    assert.equal(response.payload.followup.submissions[1].runnerId, 'runner-antigravity')
     assert.equal(response.payload.followup.sourceWorkflow.runId, runId)
     assert.equal(response.payload.followup.sourceWorkflow.status, 'running')
     assert.equal(response.payload.followup.persistedWorkflow.status, 'running')
-    assert.equal(response.payload.followup.persistedWorkflow.flowTitle, 'Follow-up on Review (Gemini)')
+    assert.equal(response.payload.followup.persistedWorkflow.flowTitle, 'Follow-up on Review (Antigravity)')
 
     assert.equal(submissions.length, 2)
     assert.equal(submissions[0].existingRunnerId, 'runner-1')
@@ -1589,24 +1589,24 @@ test('dashboard follow-up endpoint submits matching runner and fresh additional 
     assert.match(submissions[0].promptText, /# Prior Results Context/)
 
     const runs = await requestJson(`${base}/api/runs`, { token: server.token })
-    assert.equal(runs.payload.runs.some((run) => run.flowTitle === 'Follow-up on Review (Gemini)'), true)
+    assert.equal(runs.payload.runs.some((run) => run.flowTitle === 'Follow-up on Review (Antigravity)'), true)
     const graph = await requestJson(`${base}/api/runs/${runId}/graph`, { token: server.token })
     const followupNode = graph.payload.graph.nodes.find((node) => node.id.startsWith('dashboard-followup-'))
     assert.ok(followupNode)
     assert.equal(followupNode.data.status, 'submitted')
-    assert.deepEqual(followupNode.data.runs.map((run) => run.sessionId), ['session-codex-followup', 'session-gemini'])
+    assert.deepEqual(followupNode.data.runs.map((run) => run.sessionId), ['session-codex-followup', 'session-antigravity'])
     assert.ok(graph.payload.graph.edges.some((edge) => edge.source === 'review' && edge.target === followupNode.id))
 
     const cancel = await postJson(`${base}/api/runs/${runId}/followups/cancel`, server.token, {
       stepId: followupNode.id,
-      agent: 'gemini',
-      runnerId: 'runner-gemini',
-      sessionId: 'session-gemini',
+      agent: 'antigravity',
+      runnerId: 'runner-antigravity',
+      sessionId: 'session-antigravity',
     })
     assert.equal(cancel.statusCode, 200, cancel.payload?.error?.message)
     assert.equal(cancel.payload.cancelled, true)
     assert.equal(cancel.payload.remoteStopped, true)
-    assert.deepEqual(stopped, ['runner-gemini'])
+    assert.deepEqual(stopped, ['runner-antigravity'])
 
     const cancelledGraph = await requestJson(`${base}/api/runs/${runId}/graph`, { token: server.token })
     const cancelledNode = cancelledGraph.payload.graph.nodes.find((node) => node.id === followupNode.id)

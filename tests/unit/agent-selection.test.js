@@ -42,30 +42,30 @@ test('instance syntax preserves repeated providers and per-instance configuratio
 
 test('step instance syntax overrides the global lineup for that step', () => {
   const flow = {
-    defaults: { agents: ['claude', 'gemini'] },
+    defaults: { agents: ['claude', 'antigravity'] },
     steps: [
-      { id: 'review', agents: ['claude', 'gemini'] },
+      { id: 'review', agents: ['claude', 'antigravity'] },
       { id: 'summarize', agents: ['claude'] },
     ],
   }
   const selected = applyAgentSelection(flow, {
     agents: ['claude'],
-    stepAgents: { review: ['gemini:gemini-3.6-flash:medium', 'gemini:gemini-3.6-flash:high'] },
+    stepAgents: { review: ['antigravity:gemini-3.8-flash:medium', 'antigravity:gemini-3.8-flash:high'] },
   })
 
   assert.deepEqual(selected.steps[0].lineup, [
-    { agent: 'gemini', model: 'gemini-3.6-flash', effort: 'medium' },
-    { agent: 'gemini', model: 'gemini-3.6-flash', effort: 'high' },
+    { agent: 'antigravity', model: 'gemini-3.8-flash', effort: 'medium' },
+    { agent: 'antigravity', model: 'gemini-3.8-flash', effort: 'high' },
   ])
   assert.deepEqual(selected.steps[1].lineup, [{ agent: 'claude' }])
 })
 
 test('applyAgentSelection lets per-step agents override global agents', () => {
   const flow = {
-    defaults: { agents: ['claude', 'gemini', 'codex'] },
+    defaults: { agents: ['claude', 'antigravity', 'codex'] },
     steps: [
-      { id: 'review', agents: ['claude', 'gemini', 'codex'] },
-      { id: 'cross-review', agents: ['claude', 'gemini', 'codex'] },
+      { id: 'review', agents: ['claude', 'antigravity', 'codex'] },
+      { id: 'cross-review', agents: ['claude', 'antigravity', 'codex'] },
       { id: 'summarize', agents: ['codex'] },
     ],
   }
@@ -73,14 +73,14 @@ test('applyAgentSelection lets per-step agents override global agents', () => {
   const selected = applyAgentSelection(flow, {
     agents: ['claude'],
     stepAgents: {
-      'cross-review': ['gemini', 'codex'],
+      'cross-review': ['antigravity', 'codex'],
       summarize: [],
     },
   })
 
   assert.deepEqual(selected.steps.map((step) => [step.id, step.agents]), [
     ['review', ['claude']],
-    ['cross-review', ['gemini', 'codex']],
+    ['cross-review', ['antigravity', 'codex']],
     ['summarize', []],
   ])
 })
@@ -98,7 +98,7 @@ test('stepAgentsToEntries renders command-ready entries', () => {
 test('flow-declared unknown step agents are rejected', () => {
   const flow = {
     id: 'bad-agents',
-    defaults: { agents: ['claude', 'gemini', 'codex'] },
+    defaults: { agents: ['claude', 'antigravity', 'codex'] },
     steps: [
       { id: 'review', agents: ['claude', 'opus'] },
     ],
@@ -106,8 +106,22 @@ test('flow-declared unknown step agents are rejected', () => {
 
   assert.throws(
     () => assertValidAgentSelection(flow, {}),
-    /Unknown agent "opus" in step "review" for flow "bad-agents". Known agents: claude, gemini, codex./,
+    /Unknown agent "opus" in step "review" for flow "bad-agents". Known agents: claude, antigravity, codex./,
   )
+})
+
+test('flow-declared gemini agents validate and filter as antigravity', () => {
+  const flow = {
+    id: 'gemini-flow',
+    defaults: { agents: ['claude', 'gemini'] },
+    steps: [
+      { id: 'review', agents: ['claude', 'gemini'] },
+    ],
+  }
+
+  assert.deepEqual(flowDeclaredAgentValidationErrors(flow), [])
+  const selected = applyAgentSelection(flow, { agents: ['antigravity'] })
+  assert.deepEqual(selected.steps[0].agents, ['antigravity'])
 })
 
 test('flow-declared unknown default agents are rejected', () => {
@@ -127,9 +141,9 @@ test('flow-declared unknown default agents are rejected', () => {
 test('valid selected agents pass and invalid CLI selections still fail', () => {
   const flow = {
     id: 'review',
-    defaults: { agents: ['claude', 'gemini', 'codex'] },
+    defaults: { agents: ['claude', 'antigravity', 'codex'] },
     steps: [
-      { id: 'review', agents: ['claude', 'gemini', 'codex'] },
+      { id: 'review', agents: ['claude', 'antigravity', 'codex'] },
       { id: 'summarize', agents: ['codex'] },
     ],
   }

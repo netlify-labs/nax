@@ -76,6 +76,7 @@ Use `nax list --verbose` for the live bundled and project-local flow set. Curren
 | `documentation` | README, setup, architecture, and operational documentation grounded in the codebase. |
 | `error-handling` | Error boundaries, logging, retries, validation, and user-friendly failure states. |
 | `ux-copy-polish` | Loading, empty, and error states plus visual polish, CTA hierarchy, and product copy. |
+| `apply-craftsmanship` | UI slop audit across copy, visual noise, hierarchy, typography, and interactions, then focused fixes. |
 
 ## Flow Authoring Notes
 

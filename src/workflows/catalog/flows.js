@@ -57,6 +57,7 @@ const FLOW_PICKER_ORDER = [
   'documentation',
   'error-handling',
   'ux-copy-polish',
+  'apply-craftsmanship',
 ]
 
 /**

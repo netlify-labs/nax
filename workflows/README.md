@@ -19,4 +19,5 @@ These workflows ship with the `nax` package and are loaded from this directory b
 | `documentation` | Generate or improve README, contributing, and architecture documentation from the codebase. | 3 steps | antigravity, claude, codex | [workflows/documentation/flow.yml](./documentation/flow.yml) |
 | `error-handling` | Audit and improve error boundaries, logging, retries, and user-friendly failure states. | 3 steps | antigravity, claude, codex | [workflows/error-handling/flow.yml](./error-handling/flow.yml) |
 | `ux-copy-polish` | Improve UX polish, loading states, empty states, transitions, and conversion copy. | 3 steps | antigravity, claude, codex | [workflows/ux-copy-polish/flow.yml](./ux-copy-polish/flow.yml) |
+| `apply-craftsmanship` | Audit and remove generic AI-generated UI patterns across copy, visual noise, hierarchy, typography, interactions, and consistency. | 3 steps | antigravity, claude, codex | [workflows/apply-craftsmanship/flow.yml](./apply-craftsmanship/flow.yml) |
 <!-- /docs -->

@@ -24,6 +24,7 @@ on:
           - seo-audit - Audit metadata, crawlability, structured data, and page speed
           - unit-tests - Add focused unit tests for untested utility/domain code
           - ux-copy-polish - Improve UX polish, loading/empty states, and copy
+          - apply-craftsmanship - Remove generic AI-generated UI patterns and polish the UI
 
 concurrency:
   group: run-local-nax-${{ github.event.pull_request.number || github.ref }}

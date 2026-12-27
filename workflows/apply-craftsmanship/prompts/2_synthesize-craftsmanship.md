@@ -19,6 +19,7 @@ Evaluate whether each proposed change actually solves a problem. Preserve existi
 - For major redesigns, outline three structurally different design directions, explain the benefits and trade-offs of each, and mark them as requiring human approval before implementation. Do not schedule them for the implement step.
 - Keep the Important Rules from the audit: no unnecessary dependencies, no unrelated redesigns, no decorative gradients/animations/elements added for "premium" feel, no removing useful functionality, no sacrificing accessibility, no mock data replacing real functionality, no hardcoded values where dynamic data exists, no broken user flows.
 - Critique the plan itself and perform a second simplification pass before presenting it.
+- Where the plan leaves a taste or design choice open, say so, so the implementer can record it in the taste and design decision log instead of treating it as settled.
 
 ## Output
 
@@ -32,3 +33,4 @@ Produce:
 6. `## Major Structural Changes Awaiting Approval`, with three design directions and trade-offs where a major redesign is proposed.
 7. `## Verification Plan`: states to check (loading, empty, populated, error, disabled), keyboard and accessibility checks, and viewports 1440px, 1280px, 1024px, 768px and 390px.
 8. `## Deferred Or Rejected Findings`, with reasons.
+9. `## Instructions For Implementation`: remind the implementer to keep a running list of taste and design decisions encountered during implementation that are not specified in this plan or the prompts, and to output it at the end with the other options considered for each one.

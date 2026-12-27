@@ -37,6 +37,19 @@ You may edit files. Implement the small, clearly justified improvements from the
 
 Every change must have a clear usability, accessibility or maintainability justification.
 
+## Taste And Design Decision Log
+
+While implementing, keep a running list of the taste and design decisions you run into that were not specified in the synthesized plan or in this prompt. Examples: choosing between two reasonable spacing, type, colour, copy, component, or interaction options; deciding what to keep when the plan is silent; or resolving a conflict between the plan and the existing design.
+
+For each decision, record:
+
+- The decision you faced, and where (`file:line` or screen).
+- The option you chose, and why.
+- The other options you considered, and why you did not choose them.
+- Whether it needs the owner's review.
+
+Output this list at the end, in `## Taste And Design Decisions`. If you made no such decisions, say so explicitly.
+
 ## Verification
 
 - Test all affected buttons, forms, menus, filters and interactions.
@@ -63,6 +76,7 @@ Do not say the UI looks better just because the code compiles. Do not claim visu
 8. Accessibility and functional regression test results.
 9. Obsolete code removed.
 10. Remaining issues requiring manual design decisions.
+11. Taste and design decisions encountered during implementation that were not specified in the plan or prompt, each with the option chosen, why, and the other options considered.
 
 For every significant change, explain:
 

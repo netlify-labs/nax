@@ -21,6 +21,7 @@ const BUNDLED_WORKFLOW_HINTS = {
   documentation: 'Improve README and architecture docs',
   'error-handling': 'Improve errors, logging, and retries',
   'ux-copy-polish': 'Polish UX states and copy',
+  'apply-craftsmanship': 'Remove generic AI-generated UI patterns',
 }
 
 const AD_HOC_RUN_CHOICE = {

@@ -310,6 +310,7 @@ nax list
 | `documentation` | README, setup, architecture, contributing docs grounded in the codebase. |
 | `error-handling` | Error boundaries, logging, retries, validation, user-friendly failure states. |
 | `ux-copy-polish` | Loading/empty/error states, visual polish, CTA hierarchy, product copy. |
+| `apply-craftsmanship` | UI slop audit across copy, visual noise, hierarchy, typography, and interactions, then focused fixes. |
 
 Run `nax list` to print the live set.
 

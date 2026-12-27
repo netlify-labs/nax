@@ -68,6 +68,7 @@ test('listFlows discovers flow directories', async () => {
     'documentation',
     'error-handling',
     'ux-copy-polish',
+    'apply-craftsmanship',
   ]) {
     assert.ok(ids.includes(id), `expected ${id} to be discovered`)
   }
@@ -240,6 +241,7 @@ test('loadFlow reads added domain workflows', async () => {
     ['documentation', ['audit', 'synthesize', 'implement']],
     ['error-handling', ['audit', 'synthesize', 'implement']],
     ['ux-copy-polish', ['audit', 'synthesize', 'implement']],
+    ['apply-craftsmanship', ['audit', 'synthesize', 'implement']],
   ])
 
   for (const [id, steps] of expected.entries()) {
